@@ -2,12 +2,13 @@
 import { get } from 'svelte/store';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import {
-    activeBackend, isPlaying, currentTrack, currentTime, duration, volume,
+    activeBackend, isPlaying, isTrackLoading, currentTrack, currentTime, duration, volume,
     shuffle, repeat, queue, queueIndex,
     sliderToAudioVolume, pluginEvents,
 } from './stores';
 import { appSettings } from '$lib/stores/settings';
-import { equalizer, toNativeBands } from '$lib/stores/equalizer';
+import { equalizer, deviceProfiles, toNativeBands } from '$lib/stores/equalizer';
+import { initReplayGainListeners } from '$lib/stores/replayGain';
 import { addToast } from '$lib/stores/toast';
 import { wsStore } from '$lib/stores/websocket';
 import { activeRemoteDevice } from '$lib/stores/websocket';
@@ -105,8 +106,17 @@ export async function initAudioBackend(): Promise<void> {
 
     // Wire up HTML5 backend callbacks
     html5SetCallbacks({
-        onEnded: () => handleTrackEnd(),
-        onError: (message) => addToast(`Streaming playback failed: ${message}`, 'error'),
+        onEnded: () => {
+            if (get(activeBackend) === 'html5') handleTrackEnd();
+        },
+        onError: (message) => {
+            if (get(activeBackend) === 'html5') {
+                isPlaying.set(false);
+                isTrackLoading.set(false);
+                _stopHtml5Ticker();
+                addToast(`Streaming playback failed: ${message}`, 'error');
+            }
+        },
         onTimeUpdate: (position, dur) => {
             if (dur > 0 && !isNaN(dur) && isFinite(dur)) {
                 duration.set(dur);
@@ -126,11 +136,58 @@ export async function initAudioBackend(): Promise<void> {
         onPlayStateChange: (playing) => {
             if (get(activeBackend) === 'html5') {
                 isPlaying.set(playing);
+                if (playing) isTrackLoading.set(false);
                 updateMediaSessionPlaybackState(playing ? 'playing' : 'paused');
                 updateSmtcPlaybackState(playing ? 'playing' : 'paused');
             }
         },
+        onBufferingChange: (buffering) => {
+            if (get(activeBackend) === 'html5') {
+                isTrackLoading.set(buffering);
+            }
+        },
     });
+
+    // Register Android AudioFocus ducking & audio route hooks
+    if (typeof window !== 'undefined') {
+        let preDuckVolume: number | null = null;
+        (window as any).__audionAudioFocus = (action: string, factor: number) => {
+            if (action === 'duck') {
+                if (preDuckVolume === null) {
+                    preDuckVolume = get(volume);
+                }
+                const ducked = preDuckVolume * Math.max(0.05, Math.min(1, factor));
+                if (getPlayerNativeAudioUsed() && get(activeBackend) === 'native') {
+                    nativeAudioSetVolume(sliderToAudioVolume(ducked)).catch(() => {});
+                } else {
+                    html5SetVolume(sliderToAudioVolume(ducked));
+                }
+            } else if (action === 'unduck' && preDuckVolume !== null) {
+                const restore = preDuckVolume;
+                preDuckVolume = null;
+                if (getPlayerNativeAudioUsed() && get(activeBackend) === 'native') {
+                    nativeAudioSetVolume(sliderToAudioVolume(restore)).catch(() => {});
+                } else {
+                    html5SetVolume(sliderToAudioVolume(restore));
+                }
+            }
+        };
+        (window as any).__audionAndroidAudioRoute = (eventType: string, kind: string, name: string) => {
+            const profileKey = `android:${kind}:${name || kind}`;
+            if (eventType === 'added') {
+                const applied = deviceProfiles.applyForDevice(profileKey) ?? deviceProfiles.applyForDevice(`android:${kind}`);
+                if (applied) {
+                    addToast(`Applied '${applied.presetName ?? 'Custom'}' profile for ${name || kind}`, 'info', 3500);
+                } else if (kind === 'usb_dac') {
+                    addToast(`USB DAC connected: ${name || 'External DAC'}`, 'info', 4000);
+                }
+            } else if (eventType === 'removed' && get(appSettings).pauseOnDisconnect && get(isPlaying)) {
+                addToast(`${name || kind} disconnected — playback paused`, 'info', 3500);
+            }
+        };
+    }
+
+    initReplayGainListeners().catch(() => {});
 
     // Check if we should use native audio
     const nativeUsed = await shouldUseNativeAudio();
@@ -141,14 +198,17 @@ export async function initAudioBackend(): Promise<void> {
     if (nativeUsed) {
         listen<AudioEventType>('audio://event', ({ payload: event }) => {
             if (event.type === 'TrackFinished') {
+                if (get(activeBackend) !== 'native') return;
                 _stopReckoning(get(currentTime));
             } else if (event.type === 'TrackAdvanced') {
+                if (get(activeBackend) !== 'native') return;
                 _startReckoning(0);
                 if (event.data.duration != null) {
                     const secs = event.data.duration.secs + (event.data.duration.nanos ?? 0) / 1e9;
                     if (secs > 0 && !isNaN(secs)) duration.set(secs);
                 }
             } else if (event.type === 'StateChanged') {
+                if (get(activeBackend) !== 'native') return;
                 _correctReckoning(event.data.position);
                 if (event.data.position === 0) {
                     isPlaying.set(true);
@@ -157,6 +217,40 @@ export async function initAudioBackend(): Promise<void> {
                 }
             } else if (event.type === 'DeviceListChanged') {
                 console.log('[Player] Device list updated');
+            } else if (event.type === 'DacConnected') {
+                const dev = event.data.device;
+                const settings = get(appSettings);
+                if (settings.autoSwitchDac) {
+                    nativeAudioSetOutputDevice(dev.id)
+                        .then(() => {
+                            appSettings.setOutputDevice(dev.id);
+                            deviceProfiles.applyForDevice(dev.id);
+                            addToast(`External DAC detected — switched to ${dev.name}`, 'success', 4500);
+                        })
+                        .catch((err) => {
+                            addToast(`External DAC ${dev.name} detected, but switch failed: ${err}`, 'warning', 5000);
+                        });
+                } else {
+                    addToast(`External DAC detected: ${dev.name} — switch in Audio Settings`, 'info', 5500);
+                }
+            } else if (event.type === 'DacDisconnected') {
+                const { name } = event.data;
+                if (get(appSettings).pauseOnDisconnect && get(isPlaying)) {
+                    import('./playback').then(({ togglePlay }) => {
+                        if (get(isPlaying)) togglePlay();
+                    });
+                    addToast(`DAC '${name}' disconnected — playback paused`, 'warning', 4500);
+                } else {
+                    addToast(`DAC '${name}' disconnected — using fallback output`, 'warning', 4500);
+                }
+            } else if (event.type === 'ActiveDeviceChanged') {
+                const { device_id, device_name } = event.data;
+                if (device_id) {
+                    const applied = deviceProfiles.applyForDevice(device_id);
+                    if (applied) {
+                        addToast(`Applied profile for ${device_name}`, 'info', 3500);
+                    }
+                }
             } else if (event.type === 'ExclusiveStateChanged') {
                 const s = event.data;
                 console.log('[Player] Exclusive state:', s);
@@ -164,6 +258,7 @@ export async function initAudioBackend(): Promise<void> {
                     addToast(`Exclusive output unavailable: ${s.reason}`, 'warning');
                 }
             } else if (event.type === 'Error') {
+                if (get(activeBackend) !== 'native') return;
                 console.error('[Player] Backend error event:', JSON.stringify(event));
                 console.error('[Player] Backend error:', event.data.message);
                 const errCount = incrementPlayerNativeErrorCount();

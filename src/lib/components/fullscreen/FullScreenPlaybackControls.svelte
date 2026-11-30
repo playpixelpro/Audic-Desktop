@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get } from "svelte/store";
+  import { iconPopTransition } from "$lib/motion";
   import {
     progress,
     currentTime,
@@ -7,6 +8,7 @@
     shuffle,
     repeat,
     isPlaying,
+    isTrackLoading,
     volume,
     toggleShuffle,
     previousTrack,
@@ -18,6 +20,7 @@
   } from "$lib/stores/player";
   import Icon from "$lib/components/Icon.svelte";
   import { formatDuration } from "$lib/api/tauri";
+  import { appSettings } from "$lib/stores/settings";
 
   let isSeeking = false;
 
@@ -39,7 +42,9 @@
   function handleSeekPointerUp(e: PointerEvent) {
     if (isSeeking) {
       isSeeking = false;
-      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+      try {
+        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+      } catch {}
     }
   }
 
@@ -63,7 +68,9 @@
   function handleVolumePointerUp(e: PointerEvent) {
     if (isVolumeSeeking) {
       isVolumeSeeking = false;
-      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+      try {
+        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+      } catch {}
     }
   }
 
@@ -109,9 +116,11 @@
   <div class="desktop-progress-container">
     <div
       class="desktop-progress-bar"
+      class:active-seeking={isSeeking}
       on:pointerdown={handleSeekPointerDown}
       on:pointermove={handleSeekPointerMove}
       on:pointerup={handleSeekPointerUp}
+      on:pointercancel={handleSeekPointerUp}
       on:keydown={handleSeekKeydown}
       role="slider"
       aria-label="Seek track"
@@ -120,11 +129,21 @@
       aria-valuemax="100"
       tabindex="0"
     >
-      <div class="progress-track">
+      <div class="progress-track" class:loading={$isTrackLoading}>
         <div
           class="progress-fill"
           style="width: {$progress * 100}%"
-        ></div>
+        >
+          <div class="progress-shimmer"></div>
+        </div>
+        {#if $duration > 15 && $appSettings?.crossfadeSeconds > 0}
+          {@const automixPct = Math.min(30, ($appSettings.crossfadeSeconds / $duration) * 100)}
+          <div
+            class="automix-cue-zone"
+            style="width: {automixPct}%;"
+            title="Automix Handoff Zone ({$appSettings.crossfadeSeconds}s)"
+          ></div>
+        {/if}
       </div>
       <div
         class="progress-thumb-dot"
@@ -144,7 +163,11 @@
       on:click={toggleShuffle}
       aria-label="Shuffle"
     >
-      <Icon name="shuffle" size={18} />
+      {#key $shuffle}
+        <span class="icon-pop" in:iconPopTransition>
+          <Icon name="shuffle" size={18} />
+        </span>
+      {/key}
     </button>
     <button
       class="control-btn secondary"
@@ -173,7 +196,11 @@
       on:click={cycleRepeat}
       aria-label="Repeat"
     >
-      <Icon name={$repeat === "one" ? "repeat-1" : "repeat"} size={18} />
+      {#key $repeat}
+        <span class="icon-pop" in:iconPopTransition>
+          <Icon name={$repeat === "one" ? "repeat-1" : "repeat"} size={18} />
+        </span>
+      {/key}
       {#if $repeat === "one"}<span class="repeat-indicator">1</span>{/if}
     </button>
   </div>
@@ -255,55 +282,128 @@
 
   .desktop-progress-bar {
     width: 100%;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 2px;
+    height: 24px;
+    display: flex;
+    align-items: center;
     position: relative;
     cursor: pointer;
-    margin-bottom: 0.75rem;
+    touch-action: none;
+    margin-bottom: 0.4rem;
   }
 
   .progress-track {
     width: 100%;
-    height: 100%;
+    height: 4px;
+    background: var(--fs-surface-hover, rgba(255, 255, 255, 0.2));
     overflow: hidden;
-    border-radius: 2px;
+    border-radius: 9999px;
+    position: relative;
+    transition: height 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .automix-cue-zone {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent-primary) 42%, transparent));
+    border-left: 1.5px solid color-mix(in srgb, var(--accent-primary) 80%, #ffffff);
+    pointer-events: none;
+    border-radius: 0 9999px 9999px 0;
+  }
+
+  .desktop-progress-bar:hover .progress-track,
+  .desktop-progress-bar.active-seeking .progress-track {
+    height: 8px;
+  }
+
+  .progress-track.loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--accent-primary) 65%, transparent) 50%,
+      transparent 100%
+    );
+    animation: fs-desktop-loading-shimmer 1.15s ease-in-out infinite;
   }
 
   .progress-fill {
     height: 100%;
-    background: #ffffff;
-    border-radius: 2px;
-    transition: width 0.1s linear;
+    background: linear-gradient(
+      90deg,
+      var(--accent-primary) 0%,
+      color-mix(in srgb, var(--accent-primary) 70%, var(--fs-text, #ffffff)) 50%,
+      var(--accent-primary) 100%
+    );
+    background-size: 200% 100%;
+    border-radius: 9999px;
+    position: relative;
+    transition: width 100ms linear;
   }
 
-  .desktop-progress-bar:hover .progress-fill {
-    background: #fff;
+  .desktop-progress-bar.active-seeking .progress-fill {
+    transition: none;
+  }
+
+  .progress-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.28) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: fs-desktop-shimmer-sheen 3.2s infinite linear;
+  }
+
+  @keyframes fs-desktop-shimmer-sheen {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  @keyframes fs-desktop-loading-shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
   }
 
   .progress-thumb-dot {
-    width: 10px;
-    height: 10px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--fs-text, #ffffff);
     position: absolute;
     top: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(1);
     pointer-events: none;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5), 0 0 8px var(--accent-primary);
+    transition: transform 180ms var(--ease-spring-snappy, cubic-bezier(0.34, 1.56, 0.64, 1)),
+                box-shadow 180ms ease;
   }
 
-  .desktop-progress-bar:hover .progress-thumb-dot {
-    box-shadow: 0 0 16px var(--accent-primary, #1DB954);
-    transform: translate(-50%, -50%) scale(1.4);
+  .desktop-progress-bar:hover .progress-thumb-dot,
+  .desktop-progress-bar.active-seeking .progress-thumb-dot {
+    box-shadow: 0 0 14px rgba(0, 0, 0, 0.6), 0 0 12px var(--accent-primary);
+    transform: translate(-50%, -50%) scale(1.42);
   }
 
   .time-row {
     display: flex;
     justify-content: space-between;
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--fs-text-subdued, rgba(255, 255, 255, 0.45));
     font-weight: 600;
     letter-spacing: 0.05em;
   }
@@ -319,9 +419,9 @@
   .control-btn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--fs-text-subdued, rgba(255, 255, 255, 0.45));
     cursor: pointer;
-    transition: all 0.2s;
+    transition: transform 150ms var(--ease-spring-snappy), opacity 150ms ease, color 0.2s;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -331,19 +431,30 @@
   }
 
   .control-btn:hover {
-    color: #fff;
+    color: var(--fs-text, #ffffff);
     transform: scale(1.1);
   }
 
+  .control-btn:active {
+    transform: scale(0.88);
+    opacity: 0.78;
+  }
+
+  .icon-pop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .control-btn.secondary {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--fs-text-muted, rgba(255, 255, 255, 0.75));
   }
 
   .control-btn.play-pause-main {
     width: 56px;
     height: 56px;
-    background: #fff;
-    color: #000;
+    background: var(--fs-text, #ffffff);
+    color: #000000;
     border-radius: 50%;
   }
 
@@ -351,18 +462,23 @@
     transform: scale(1.08);
   }
 
+  .control-btn.play-pause-main:active {
+    transform: scale(0.92);
+    opacity: 0.9;
+  }
+
   .control-btn.track-active {
-    color: #1ed760;
+    color: var(--accent-primary);
   }
 
   .repeat-indicator {
     position: absolute;
-    top: 0;
-    right: -4px;
+    top: 2px;
+    right: 0;
     font-size: 0.6rem;
     font-weight: 800;
-    background: #1ed760;
-    color: #000;
+    background: var(--accent-primary);
+    color: var(--text-on-accent, #000000);
     width: 14px;
     height: 14px;
     border-radius: 50%;
@@ -378,7 +494,7 @@
     width: 100%;
     max-width: 280px;
     margin: 1rem auto 0;
-    opacity: 0.5;
+    opacity: 0.6;
     transition: opacity 0.3s;
   }
 
@@ -387,7 +503,7 @@
   }
 
   .volume-icon {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--fs-text-muted, rgba(255, 255, 255, 0.7));
     flex-shrink: 0;
   }
 
@@ -398,6 +514,8 @@
     background: none;
     border: none;
     padding: 0;
+    min-width: 36px;
+    min-height: 36px;
     flex-shrink: 0;
     cursor: pointer;
   }
@@ -405,24 +523,25 @@
   /* same as the main playerbar's volume-bar */
   .volume-bar {
     flex: 1;
-    height: 12px;
+    height: 24px;
     display: flex;
     align-items: center;
     position: relative;
     cursor: pointer;
+    touch-action: none;
   }
 
   .volume-track {
     width: 100%;
     height: 3px;
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: var(--fs-surface, rgba(255, 255, 255, 0.15));
     border-radius: 1.5px;
     overflow: hidden;
   }
 
   .volume-fill {
     height: 100%;
-    background-color: #fff;
+    background-color: var(--fs-text, #ffffff);
     border-radius: 1.5px;
   }
 
@@ -430,7 +549,7 @@
     position: absolute;
     width: 12px;
     height: 12px;
-    background-color: #fff;
+    background-color: var(--fs-text, #ffffff);
     border-radius: 50%;
     transform: translateX(-50%) scale(0);
     transition: transform 0.2s;

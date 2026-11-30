@@ -559,7 +559,7 @@ jobs:
       - name: Build Flatpak bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          manifest-path: packaging/flatpak/com.audion.app.yml
+          manifest-path: packaging/flatpak/com.audionplayer.audion.yml
           repository-name: flathub
           repository-url: https://flathub.org/repo/flathub.flatpakrepo
           bundle: audion_${{ needs.create-release.outputs.version }}_flatpak.flatpak
@@ -910,13 +910,16 @@ jobs:
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > src-tauri/gen/android/release.keystore
           echo "${{ secrets.ANDROID_KEY_PROPERTIES }}" > src-tauri/gen/android/key.properties
+          # Copy to app directory as well so Gradle finds it in either location
+          cp src-tauri/gen/android/release.keystore src-tauri/gen/android/app/release.keystore
+          cp src-tauri/gen/android/key.properties src-tauri/gen/android/app/key.properties
 
       - name: Initialize Android project
         run: npm run tauri android init
 
       - name: Verify Android project initialized
         run: |
-          test -f src-tauri/gen/android/app/src/main/java/com/audion/app/MainActivity.kt || {
+          test -f src-tauri/gen/android/app/src/main/java/com/audionplayer/audion/MainActivity.kt || {
             echo "::error::MainActivity.kt missing after init — tauri android init may have failed"
             exit 1
           }

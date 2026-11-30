@@ -22,13 +22,17 @@
     import {
         goToAlbumDetail,
         goToArtistDetail,
+        activeHeroKey,
         goToSettings,
         goToLikedSongs,
+        goToSubsonic,
+        goToListenBrainz,
     } from "$lib/stores/view";
     import { isStatsWrappedOpen } from "$lib/stores/ui";
     import { progressiveScan, isScanning } from "$lib/stores/progressiveScan";
     import { addToast } from "$lib/stores/toast";
-    import { isMobile } from "$lib/stores/mobile";
+    import { useDesktopTitleBar, isTV } from "$lib/stores/mobile";
+    import { subsonicConnected } from "$lib/stores/subsonic";
     import { customArtworks } from "$lib/stores/customArtwork";
     import { appSettings } from "$lib/stores/settings";
     import { pluginDrawerOpen } from "$lib/stores/plugin-drawer";
@@ -148,10 +152,51 @@
     }
 
     function handleKeydown(e: KeyboardEvent, callback: () => void) {
+        if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             callback();
         }
+    }
+
+    function syncTvArtistTabindex(node: HTMLElement, tv: boolean) {
+        let observer: MutationObserver | null = null;
+
+        const apply = (isTvMode: boolean) => {
+            const chips = node.querySelectorAll<HTMLElement>(
+                '[role="button"] .artist-chip, [role="button"] .artist-tap-more'
+            );
+            for (const el of chips) {
+                if (isTvMode) {
+                    el.setAttribute("tabindex", "-1");
+                } else if (el.classList.contains("artist-tap-more")) {
+                    el.setAttribute("tabindex", "0");
+                } else {
+                    el.removeAttribute("tabindex");
+                }
+            }
+        };
+
+        const setup = (isTvMode: boolean) => {
+            observer?.disconnect();
+            observer = null;
+            apply(isTvMode);
+            if (isTvMode) {
+                observer = new MutationObserver(() => apply(true));
+                observer.observe(node, { childList: true, subtree: true });
+            }
+        };
+
+        setup(tv);
+
+        return {
+            update(nextTv: boolean) {
+                setup(nextTv);
+            },
+            destroy() {
+                observer?.disconnect();
+            },
+        };
     }
 
     async function handleAddFolder() {
@@ -242,7 +287,7 @@
     }
 </script>
 
-<div class="mobile-home">
+<div class="mobile-home" use:syncTvArtistTabindex={$isTV}>
     <!-- Header with greeting + settings gear -->
     <header class="home-header">
         <h1>{$_(`home.${getGreetingKey()}`)}</h1>
@@ -257,6 +302,7 @@
                     class="add-music-btn"
                     on:click={handleAddFolder}
                     title={$_('sidebar.addMusicFolder')}
+                    aria-label={$_('sidebar.addMusicFolder')}
                 >
                     <Icon name="folder" size={22} />
                 </button>
@@ -265,19 +311,42 @@
                 class="settings-btn"
                 on:click={() => pluginDrawerOpen.set(true)}
                 title={$_('nav.actions')}
+                aria-label={$_('nav.actions')}
             >
                 <Icon name="zap" size={22} />
             </button>
-            <button
-                class="settings-btn"
-                on:click={goToSettings}
-                title={$_('sidebar.settings')}
-            >
-                <Icon name="settings" size={24} />
-            </button>
+            {#if $useDesktopTitleBar}
+                <button
+                    class="settings-btn"
+                    on:click={goToSettings}
+                    title={$_('sidebar.settings')}
+                    aria-label={$_('sidebar.settings')}
+                >
+                    <Icon name="settings" size={24} />
+                </button>
+            {/if}
         </div>
     </header>
 
+    <!-- Quick access chips for Subsonic & ListenBrainz when configured -->
+    {#if $subsonicConnected || ($appSettings.listenBrainzEnabled && $appSettings.listenBrainzTokenSet)}
+        <div class="quick-access-chips">
+            {#if $subsonicConnected}
+                <button class="quick-chip" on:click={goToSubsonic}>
+                    <Icon name="radio" size={18} />
+                    <span>{$_('sidebar.subsonic', { default: 'Subsonic' })}</span>
+                </button>
+            {/if}
+            {#if $appSettings.listenBrainzEnabled && $appSettings.listenBrainzTokenSet}
+                <button class="quick-chip" on:click={goToListenBrainz}>
+                    <Icon name="sparkles" size={18} />
+                    <span>{$_('sidebar.recommendations')}</span>
+                </button>
+            {/if}
+        </div>
+    {/if}
+
+    <div class="home-highlights">
     <!-- Liked Songs Banner -->
     <div class="liked-songs-banner-container">
         <button class="liked-songs-banner" on:click={goToLikedSongs}>
@@ -302,6 +371,7 @@
                 class="hero-card"
                 role="button"
                 tabindex="0"
+                aria-label={$topTracks[0].track.title}
                 on:click={(e) =>
                     handleContainerClick(e, () => handlePlayTopTrack(0))}
                 on:keydown={(e) =>
@@ -360,6 +430,7 @@
             </div>
         </section>
     {/if}
+    </div>
 
     <!-- Quick Play Grid (Spotify-style 2-column compact cards) -->
     {#if quickPlayAlbums.length > 0}
@@ -369,7 +440,10 @@
                     class="quick-play-card"
                     on:click={() => goToAlbumDetail(album.id)}
                 >
-                    <div class="quick-play-art">
+                    <div
+                        class="quick-play-art"
+                        style:view-transition-name={$activeHeroKey === `album:${album.id}` ? "active-hero-art" : "none"}
+                    >
                         {#if getAlbumArt(album)}
                             <img src={getAlbumArt(album)} alt={album.name} />
                         {:else}
@@ -398,7 +472,7 @@
                 <p class="recap-text">{$_('home.recapTeaser')}</p>
                 <div class="recap-pill">{$_('home.viewRecap')}</div>
             </div>
-            <div class="recap-card-decor">
+            <div class="recap-card-decor" aria-hidden="true">
                 <svg
                     viewBox="0 0 100 100"
                     fill="none"
@@ -408,15 +482,15 @@
                         cx="80"
                         cy="20"
                         r="40"
-                        fill="#1ed760"
-                        fill-opacity="0.3"
+                        fill="currentColor"
+                        fill-opacity="0.35"
                     />
                     <circle
                         cx="20"
                         cy="80"
                         r="30"
-                        fill="#1ed760"
-                        fill-opacity="0.1"
+                        fill="currentColor"
+                        fill-opacity="0.15"
                     />
                 </svg>
             </div>
@@ -433,6 +507,7 @@
                         class="wide-card"
                         role="button"
                         tabindex="0"
+                        aria-label={track.title || "Unknown"}
                         on:click={(e) =>
                             handleContainerClick(e, () =>
                                 handlePlayRecentlyPlayed(i),
@@ -482,6 +557,7 @@
                         class="top-song-item"
                         role="button"
                         tabindex="0"
+                        aria-label={track.title || "Unknown"}
                         on:click={(e) =>
                             handleContainerClick(e, () =>
                                 handlePlayTopTrack(i),
@@ -533,6 +609,7 @@
                         class="top-song-item"
                         role="button"
                         tabindex="0"
+                        aria-label={album.name}
                         on:click={(e) =>
                             handleContainerClick(e, () =>
                                 goToAlbumDetail(album.id),
@@ -541,7 +618,10 @@
                             handleKeydown(e, () => goToAlbumDetail(album.id))}
                     >
                         <div class="song-rank">{i + 1}</div>
-                        <div class="song-art">
+                        <div
+                            class="song-art"
+                            style:view-transition-name={$activeHeroKey === `album:${album.id}` ? "active-hero-art" : "none"}
+                        >
                             {#if getAlbumArt(album)}
                                 <img
                                     src={getAlbumArt(album)}
@@ -584,6 +664,7 @@
                         class="spotify-card"
                         role="button"
                         tabindex="0"
+                        aria-label={track.title || "Unknown"}
                         on:click={(e) =>
                             handleContainerClick(e, () => handlePlayTrack(i))}
                         on:keydown={(e) =>
@@ -639,6 +720,7 @@
                                         class="chart-mini-row" 
                                         role="button"
                                         tabindex="0"
+                                        aria-label={`${item.title} - ${item.artist}`}
                                         on:click={(e) => handleContainerClick(e, () => playApiTrack(item, chart.items))}
                                         on:keydown={(e) => handleKeydown(e, () => playApiTrack(item, chart.items))}
                                     >
@@ -685,13 +767,11 @@
             />
         {/if}
     {/if}
-
-    <!-- Bottom spacer for fixed nav + player -->
-    <div class="bottom-spacer"></div>
 </div>
 
 <style>
     .mobile-home {
+        --home-pad-x: var(--spacing-md);
         flex: 1;
         overflow-y: auto;
         overflow-x: hidden;
@@ -699,6 +779,11 @@
         -webkit-overflow-scrolling: touch;
         -webkit-tap-highlight-color: transparent;
         user-select: none;
+        scroll-padding-block: 16px;
+    }
+
+    .home-highlights {
+        display: contents;
     }
 
     .home-header {
@@ -706,7 +791,7 @@
         align-items: center;
         justify-content: space-between;
         padding: var(--spacing-lg)
-            var(--spacing-md) var(--spacing-md);
+            var(--home-pad-x) var(--spacing-md);
     }
 
     .home-header h1 {
@@ -722,8 +807,10 @@
     }
 
     .add-music-btn {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
         border-radius: var(--radius-full);
         display: flex;
         align-items: center;
@@ -738,7 +825,7 @@
 
     .add-music-btn:hover {
         color: var(--text-primary);
-        background-color: rgba(255, 255, 255, 0.1);
+        background-color: var(--surface-subtle-hover);
     }
 
     .add-music-btn:active {
@@ -777,8 +864,10 @@
     }
 
     .settings-btn {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
         border-radius: var(--radius-full);
         display: flex;
         align-items: center;
@@ -793,12 +882,43 @@
 
     .settings-btn:hover {
         color: var(--text-primary);
-        background-color: rgba(255, 255, 255, 0.1);
+        background-color: var(--surface-subtle-hover);
+    }
+
+    /* ===== Quick Access Chips (Subsonic / ListenBrainz) ===== */
+    .quick-access-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+        padding: 0 var(--home-pad-x) var(--spacing-md);
+    }
+
+    .quick-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: var(--radius-full);
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+        cursor: pointer;
+        transition: background-color var(--transition-fast);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .quick-chip:hover,
+    .quick-chip:focus-visible,
+    .quick-chip:active {
+        background-color: var(--surface-subtle-hover);
     }
 
     /* ===== Liked Songs Banner ===== */
     .liked-songs-banner-container {
-        padding: 0 var(--spacing-md) var(--spacing-lg);
+        padding: 0 var(--home-pad-x) var(--spacing-lg);
     }
 
     .liked-songs-banner {
@@ -812,9 +932,14 @@
         cursor: pointer;
         text-align: left;
         color: white;
-        transition: transform 0.2s ease;
+        transition: transform 0.2s ease, filter 0.2s ease;
         -webkit-tap-highlight-color: transparent;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .liked-songs-banner:hover,
+    .liked-songs-banner:focus-visible {
+        filter: brightness(1.08);
     }
 
     .liked-songs-banner:active {
@@ -860,28 +985,30 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
-        padding: 0 var(--spacing-md) var(--spacing-lg);
+        padding: 0 var(--home-pad-x) var(--spacing-lg);
     }
 
     .quick-play-card {
         display: flex;
         align-items: center;
         gap: 8px;
-        background-color: rgba(255, 255, 255, 0.07);
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--border-subtle);
         border-radius: var(--radius-sm);
         overflow: hidden;
         height: 56px;
         cursor: pointer;
         transition: background-color 0.2s ease;
-        border: none;
         padding: 0;
         text-align: left;
         color: var(--text-primary);
         -webkit-tap-highlight-color: transparent;
     }
 
+    .quick-play-card:hover,
+    .quick-play-card:focus-visible,
     .quick-play-card:active {
-        background-color: rgba(255, 255, 255, 0.12);
+        background-color: var(--surface-subtle-hover);
     }
 
     .quick-play-art {
@@ -914,7 +1041,7 @@
         font-size: 1.25rem;
         font-weight: var(--font-weight-bold);
         color: var(--text-primary);
-        padding: 0 var(--spacing-md);
+        padding: 0 var(--home-pad-x);
         margin-bottom: var(--spacing-sm);
     }
 
@@ -922,7 +1049,8 @@
         display: flex;
         overflow-x: auto;
         gap: 12px;
-        padding: 0 var(--spacing-md) var(--spacing-md);
+        padding: 4px var(--home-pad-x) var(--spacing-md);
+        scroll-padding-inline: var(--home-pad-x);
         scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
@@ -948,6 +1076,8 @@
         -webkit-tap-highlight-color: transparent;
     }
 
+    .spotify-card:hover,
+    .spotify-card:focus-visible,
     .spotify-card:active {
         background-color: var(--bg-surface);
     }
@@ -972,20 +1102,22 @@
         position: absolute;
         bottom: 8px;
         right: 8px;
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         background-color: var(--accent-primary);
-        color: var(--text-on-accent, #fff);
+        color: var(--text-on-accent, #000000);
         display: flex;
         align-items: center;
         justify-content: center;
         opacity: 0;
         transform: translateY(8px);
         transition: all 0.3s ease;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        box-shadow: var(--shadow-md);
     }
 
+    .spotify-card:hover .card-play-btn,
+    .spotify-card:focus-visible .card-play-btn,
     .spotify-card:active .card-play-btn {
         opacity: 1;
         transform: translateY(0);
@@ -1031,80 +1163,6 @@
         text-overflow: ellipsis;
     }
 
-    /* ===== Recap Card ===== */
-    .recap-card-container {
-        padding: 0 var(--spacing-md);
-        margin-bottom: var(--spacing-lg);
-    }
-
-    .recap-card {
-        width: 100%;
-        background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
-        border: 1px solid color-mix(in srgb, var(--accent-primary), transparent 70%);
-        border-radius: var(--radius-lg);
-        padding: var(--spacing-lg);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        text-align: left;
-        position: relative;
-        overflow: hidden;
-        cursor: pointer;
-        color: white;
-    }
-
-    .recap-card:active {
-        transform: scale(0.98);
-    }
-
-    .recap-card-content {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .recap-label {
-        font-size: 0.7rem;
-        font-weight: 800;
-        color: var(--accent-primary);
-        letter-spacing: 1px;
-    }
-
-    .recap-title {
-        font-size: 1.5rem;
-        font-weight: 800;
-        margin: 0;
-    }
-
-    .recap-text {
-        font-size: 0.85rem;
-        opacity: 0.7;
-        margin: 0 0 12px 0;
-    }
-
-    .recap-pill {
-        display: inline-block;
-        background: var(--accent-primary);
-        color: black;
-        padding: 6px 16px;
-        border-radius: 20px;
-        font-size: 0.85rem;
-        font-weight: var(--font-weight-bold);
-        width: fit-content;
-    }
-
-    .recap-card-decor {
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 120px;
-        height: 120px;
-        opacity: 0.5;
-        z-index: 1;
-    }
-
     /* ===== Empty State ===== */
     .empty-home {
         display: flex;
@@ -1129,32 +1187,6 @@
         color: var(--text-secondary);
     }
 
-    .empty-cta {
-        display: flex;
-        align-items: center;
-        gap: var(--spacing-sm);
-        margin-top: var(--spacing-md);
-        padding: 14px 28px;
-        background-color: var(--accent-primary);
-        color: var(--text-on-accent, #fff);
-        font-size: var(--font-size-md);
-        font-weight: var(--font-weight-bold);
-        border: none;
-        border-radius: var(--radius-full);
-        cursor: pointer;
-        transition: all var(--transition-fast);
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    .empty-cta:active {
-        transform: scale(0.97);
-        background-color: var(--accent-hover);
-    }
-
-    .empty-cta svg {
-        flex-shrink: 0;
-    }
-
     .empty-scanning {
         display: flex;
         align-items: center;
@@ -1165,10 +1197,6 @@
         font-weight: var(--font-weight-medium);
     }
 
-    /* ===== Bottom Spacer ===== */
-    .bottom-spacer {
-        height: calc(var(--mobile-bottom-inset, 130px) + var(--spacing-md));
-    }
     .link {
         background: none;
         border: none;
@@ -1192,6 +1220,11 @@
         padding: 8px;
         transition: background-color 0.2s ease;
         -webkit-tap-highlight-color: transparent;
+    }
+
+    .wide-card:hover,
+    .wide-card:focus-visible {
+        background-color: var(--bg-surface);
     }
 
     .wide-card:active {
@@ -1227,7 +1260,7 @@
     .top-songs-list {
         display: flex;
         flex-direction: column;
-        padding: 0 var(--spacing-md);
+        padding: 0 var(--home-pad-x);
         gap: 4px;
     }
 
@@ -1237,12 +1270,15 @@
         gap: 12px;
         padding: 8px;
         border-radius: var(--radius-sm);
+        cursor: pointer;
         transition: background-color 0.2s ease;
         -webkit-tap-highlight-color: transparent;
     }
 
+    .top-song-item:hover,
+    .top-song-item:focus-visible,
     .top-song-item:active {
-        background-color: rgba(255, 255, 255, 0.1);
+        background-color: var(--surface-subtle-hover);
     }
 
     .song-rank {
@@ -1305,7 +1341,7 @@
 
     /* ===== New Hero Card Style ===== */
     .hero-section {
-        padding: 0 var(--spacing-md) var(--spacing-lg);
+        padding: 0 var(--home-pad-x) var(--spacing-lg);
     }
 
     .hero-card {
@@ -1322,7 +1358,13 @@
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
         border: none;
         cursor: pointer;
+        transition: transform 0.2s ease, filter 0.2s ease;
         -webkit-tap-highlight-color: transparent;
+    }
+
+    .hero-card:hover,
+    .hero-card:focus-visible {
+        filter: brightness(1.06);
     }
 
     .hero-card:active {
@@ -1331,30 +1373,39 @@
 
     /* ===== Recap Card Style ===== */
     .recap-card-container {
-        padding: 0 var(--spacing-md) var(--spacing-lg);
+        padding: 0 var(--home-pad-x) var(--spacing-lg);
     }
 
     .recap-card {
         position: relative;
         width: 100%;
-        min-height: 160px;
-        background: linear-gradient(135deg, #fa243c 0%, #bc182d 100%);
+        min-height: 152px;
+        background: linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--accent-primary) 22%, var(--bg-elevated)) 0%,
+            var(--bg-surface) 100%
+        );
         border-radius: var(--radius-lg);
-        padding: 24px;
-        border: none;
+        padding: 20px 22px;
+        border: 1px solid color-mix(in srgb, var(--accent-primary) 32%, var(--border-color));
         overflow: hidden;
         display: flex;
         flex-direction: column;
         justify-content: center;
         text-align: left;
         cursor: pointer;
-        box-shadow: 0 12px 32px rgba(250, 36, 60, 0.3);
+        box-shadow: var(--shadow-md);
+        transition: transform 0.2s var(--ease-spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)), filter 0.2s ease;
         -webkit-tap-highlight-color: transparent;
+    }
+
+    .recap-card:hover,
+    .recap-card:focus-visible {
+        filter: brightness(1.06);
     }
 
     .recap-card:active {
         transform: scale(0.98);
-        opacity: 0.9;
     }
 
     .recap-card-content {
@@ -1363,36 +1414,35 @@
     }
 
     .recap-label {
-        font-size: 0.7rem;
-        font-weight: 800;
-        letter-spacing: 0.1em;
-        color: rgba(255, 255, 255, 0.8);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        color: var(--accent-primary);
         margin-bottom: 4px;
         display: block;
     }
 
     .recap-title {
-        font-size: 1.5rem;
-        font-weight: 900;
-        color: white;
+        font-size: 1.375rem;
+        font-weight: var(--font-weight-bold);
+        color: var(--text-primary);
         margin: 0 0 6px 0;
-        line-height: 1.1;
+        line-height: 1.15;
     }
 
     .recap-text {
         font-size: var(--font-size-base);
-        color: rgba(255, 255, 255, 0.9);
-        margin: 0 0 16px 0;
-        max-width: 80%;
+        color: var(--text-secondary);
+        margin: 0 0 14px 0;
+        max-width: 82%;
     }
 
     .recap-pill {
-        background: white;
-        color: #fa243c;
-        padding: 6px 16px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 800;
+        background: var(--accent-primary);
+        color: var(--text-on-accent, #000000);
+        padding: 7px 16px;
+        border-radius: var(--radius-full);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
         width: fit-content;
     }
 
@@ -1400,11 +1450,11 @@
         position: absolute;
         top: -20px;
         right: -20px;
-        width: 150px;
-        height: 150px;
-        opacity: 0.2;
+        width: 140px;
+        height: 140px;
+        opacity: 0.12;
         z-index: 1;
-        color: white;
+        color: var(--accent-primary);
     }
 
     .hero-background {
@@ -1516,11 +1566,11 @@
         height: 44px;
         border-radius: 50%;
         background-color: var(--accent-primary);
-        color: black;
+        color: var(--text-on-accent, #000000);
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        box-shadow: var(--shadow-sm);
     }
 
     .link:hover {
@@ -1535,14 +1585,14 @@
 
     .chart-card {
         width: 280px;
-        background: rgba(255, 255, 255, 0.05);
+        background: var(--surface-subtle);
         border-radius: 12px;
         padding: 16px;
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
         gap: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-subtle);
     }
 
     .chart-card-header h3 {
@@ -1562,7 +1612,15 @@
         display: flex;
         align-items: center;
         gap: 12px;
+        padding: 4px;
+        border-radius: var(--radius-sm);
         cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .chart-mini-row:hover,
+    .chart-mini-row:focus-visible {
+        background-color: var(--surface-subtle-hover);
     }
 
     .chart-mini-row:active {
@@ -1613,5 +1671,90 @@
 
     .mini-play {
         color: var(--text-subdued);
+    }
+
+    /* ===== Landscape Tablet & Smart TV Overrides ===== */
+    :global(html.layout-wide-mobile) .mobile-home {
+        --home-pad-x: 24px;
+    }
+
+    :global(html.layout-tv) .mobile-home {
+        --home-pad-x: var(--tv-overscan-x, 24px);
+    }
+
+    :global(html.layout-wide-mobile) .home-highlights,
+    :global(html.layout-tv) .home-highlights {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--spacing-md);
+        padding: 0 var(--home-pad-x) var(--spacing-lg);
+        align-items: stretch;
+    }
+
+    :global(html.layout-wide-mobile) .home-highlights .liked-songs-banner-container,
+    :global(html.layout-wide-mobile) .home-highlights .hero-section,
+    :global(html.layout-tv) .home-highlights .liked-songs-banner-container,
+    :global(html.layout-tv) .home-highlights .hero-section {
+        padding: 0;
+    }
+
+    :global(html.layout-wide-mobile) .home-highlights .liked-songs-banner,
+    :global(html.layout-tv) .home-highlights .liked-songs-banner {
+        height: 100%;
+    }
+
+    :global(html.layout-wide-mobile) .quick-play-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    :global(html.layout-tv) .quick-play-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    :global(html.layout-tv) .quick-play-card {
+        height: 64px;
+    }
+
+    :global(html.layout-tv) .quick-play-art {
+        width: 64px;
+        height: 64px;
+    }
+
+    :global(html.layout-wide-mobile) .top-songs-list,
+    :global(html.layout-tv) .top-songs-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 16px;
+    }
+
+    :global(html.layout-tv) .home-header h1 {
+        font-size: 2rem;
+    }
+
+    :global(html.layout-tv) .section-title {
+        font-size: 1.4rem;
+    }
+
+    :global(html.layout-tv) .hero-card {
+        height: 210px;
+    }
+
+    :global(html.layout-tv) .carousel-container {
+        scroll-snap-type: x proximity;
+        gap: 16px;
+    }
+
+    :global(html.layout-tv) .spotify-card {
+        width: 180px;
+    }
+
+    :global(html.layout-tv) .wide-card {
+        width: 280px;
+    }
+
+    :global(html.layout-tv) .chart-card {
+        width: 320px;
     }
 </style>

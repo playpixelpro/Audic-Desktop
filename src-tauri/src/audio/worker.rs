@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use crossbeam::channel::{unbounded, Receiver, Sender};
 use tauri::Emitter;
 
+use super::chain::AudionChain;
 use super::dsp::EqSettings;
 use super::event_bridge;
 use super::mod_types::{AudioEvent, AudioTelemetry, DeviceList, ExclusiveStatus};
@@ -141,13 +142,24 @@ impl PlaybackStateSync {
 
             // engine-owned fields win over whatever the per-track telemetry says
             let publish_engine_telemetry = |engine: &AudioEngine| {
-                if let Some(mut t) = engine.decision.current_telemetry() {
+                let mut snapshot = if let Some(mut t) = engine.decision.current_telemetry() {
                     engine.apply_telemetry(&mut t);
                     if let Ok(mut lock) = telemetry_clone.lock() {
-                        *lock = t;
+                        *lock = t.clone();
                     }
+                    Some(t)
                 } else if let Ok(mut lock) = telemetry_clone.lock() {
                     engine.apply_telemetry(&mut lock);
+                    Some(lock.clone())
+                } else {
+                    None
+                };
+
+                if let Some(t) = snapshot.take() {
+                    if let Some(app_handle) = event_bridge::get_app_handle() {
+                        let chain = AudionChain::from_telemetry(&t);
+                        let _ = app_handle.emit("audio_chain_updated", &chain);
+                    }
                 }
             };
 
@@ -185,10 +197,68 @@ impl PlaybackStateSync {
             // drives AudioEngine::maybe_auto_crossfade
             // 100ms is cheap enough to run unconditionally even when nothing is playing
             let crossfade_tick = crossbeam::channel::tick(std::time::Duration::from_millis(100));
+            let mut device_poll_counter: u32 = 0;
 
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { loop {
                 crossbeam::select! {
                     recv(crossfade_tick) -> _ => {
+                        device_poll_counter = device_poll_counter.wrapping_add(1);
+                        if device_poll_counter % 25 == 0 {
+                            if let Ok(new_list) = crate::audio::audio_list_output_devices() {
+                                let changed = {
+                                    if let Ok(mut guard) = device_list_clone.lock() {
+                                        let prev_ids: Vec<(&str, bool)> = guard.devices.iter().map(|d| (d.id.as_str(), d.is_default)).collect();
+                                        let next_ids: Vec<(&str, bool)> = new_list.devices.iter().map(|d| (d.id.as_str(), d.is_default)).collect();
+                                        if prev_ids != next_ids {
+                                            for d in &new_list.devices {
+                                                if d.is_external_dac && !guard.devices.iter().any(|p| p.id == d.id) {
+                                                    emit(AudioEvent::DacConnected { device: d.clone() });
+                                                }
+                                            }
+                                            for p in &guard.devices {
+                                                if p.is_external_dac && !new_list.devices.iter().any(|d| d.id == p.id) {
+                                                    emit(AudioEvent::DacDisconnected {
+                                                        device_id: p.id.clone(),
+                                                        name: p.name.clone(),
+                                                    });
+                                                }
+                                            }
+                                            *guard = new_list.clone();
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    } else {
+                                        false
+                                    }
+                                };
+                                if changed {
+                                    emit(AudioEvent::DeviceListChanged { devices: new_list.clone() });
+                                    if let Some(engine) = engine_opt.as_mut() {
+                                        if let Some(ref active_id) = engine.selected_device_id {
+                                            if !new_list.devices.iter().any(|d| &d.id == active_id) {
+                                                let old_name = engine.output_label.clone();
+                                                if let Err(e) = engine.set_output_device(None, &mut event_rx, &mut gated_open_result_rx) {
+                                                    tracing::warn!("[AUDIO] Fallback after device disconnect failed: {}", e);
+                                                } else {
+                                                    engine.output_fallback_active = true;
+                                                    engine.output_fallback_reason = Some(format!(
+                                                        "Output '{}' disconnected; fell back to '{}'.",
+                                                        old_name, engine.output_label
+                                                    ));
+                                                    publish_engine_telemetry(engine);
+                                                    emit(AudioEvent::ActiveDeviceChanged {
+                                                        device_id: engine.selected_device_id.clone(),
+                                                        device_name: engine.output_label.clone(),
+                                                    });
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         if let Some(engine) = engine_opt.as_mut() {
                             engine.maybe_auto_crossfade();
                             // the tick may just have caused DecisionThread to fire an auto-crossfade
@@ -320,23 +390,31 @@ impl PlaybackStateSync {
                                     tracing::warn!("[AUDIO] seek_absolute error: {}", e);
                                 }
                             }
-                            AudioCommand::SetVolume(v) => engine.set_volume(v),
+                            AudioCommand::SetVolume(v) => {
+                                engine.set_volume(v);
+                                publish_engine_telemetry(engine);
+                            }
                             AudioCommand::SetEq(s) => {
                                 eq_settings = s.clone();
                                 engine.set_eq(&s);
+                                publish_engine_telemetry(engine);
                             }
                             AudioCommand::SetRepeatOne(v) => engine.set_repeat_one(v),
                             AudioCommand::SetReplayGainEnabled(v) => {
                                 engine.set_replay_gain_enabled(v);
+                                publish_engine_telemetry(engine);
                             }
                             AudioCommand::SetLimiterEnabled(v) => {
                                 engine.set_limiter_enabled(v);
+                                publish_engine_telemetry(engine);
                             }
                             AudioCommand::SetSkipSilence(v) => {
                                 engine.set_skip_silence_enabled(v);
+                                publish_engine_telemetry(engine);
                             }
                             AudioCommand::SetAutomix(v) => {
                                 engine.set_automix_enabled(v);
+                                publish_engine_telemetry(engine);
                             }
                             AudioCommand::SetExclusiveMode { enabled, reply } => {
                                 let result = if enabled {
@@ -409,6 +487,7 @@ impl PlaybackStateSync {
                             }
                             AudioCommand::SetCrossfadeSeconds(secs) => {
                                 engine.set_crossfade_seconds(secs);
+                                publish_engine_telemetry(engine);
                             }
                             AudioCommand::TriggerCrossfade => {
                                 engine.trigger_crossfade();
@@ -595,6 +674,20 @@ impl PlaybackStateSync {
                                     }
 
                                     let slot = TrackSlot::new(handle, engine.device_sample_rate.get());
+
+                                    if let Some(frac) = engine.pending_seek_fraction.take() {
+                                        if let Some(dur) = duration {
+                                            let pos = std::time::Duration::from_secs_f64(
+                                                dur.as_secs_f64() * frac.clamp(0.0, 1.0),
+                                            );
+                                            let _ = slot.handle.seek_tx.send(pos);
+                                            let seek_frames = (pos.as_secs_f64()
+                                                * engine.device_sample_rate.get() as f64)
+                                                .round() as u64;
+                                            let clock_now = engine.gated_clock.now();
+                                            slot.handle.schedule_at(clock_now.saturating_sub(seek_frames));
+                                        }
+                                    }
 
                                     // implement pending_paused
                                     // (set by set_output_device's device-switch snapshot restore,
