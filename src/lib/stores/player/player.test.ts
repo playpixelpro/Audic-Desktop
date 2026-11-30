@@ -211,9 +211,10 @@ describe('playback: rapid skipping, mixed routing & stale local_src recovery', (
     });
 
     it('cancels slow stream track when user rapidly skips to a local track', async () => {
-        let resolveSlowStream: ((url: string) => void) | null = null;
+        let resolveSlowStream: (url: string) => void = () => {};
+        let streamRequested = false;
         mocks.audioGetStreamUrl.mockImplementationOnce(
-            () => new Promise<string>(res => { resolveSlowStream = res; }),
+            () => new Promise<string>(res => { streamRequested = true; resolveSlowStream = res; }),
         );
 
         const slowServerTrack = makeTrack({
@@ -228,15 +229,13 @@ describe('playback: rapid skipping, mixed routing & stale local_src recovery', (
 
         const slowPromise = playTrack(slowServerTrack);
         // Let slowServerTrack reach audioGetStreamUrl before skipping to fastLocalTrack
-        while (!resolveSlowStream) {
-            await new Promise(r => setTimeout(r, 0));
-        }
+        while (!streamRequested) await new Promise(r => setTimeout(r, 0));
 
         const fastPromise = playTrack(fastLocalTrack);
         await fastPromise;
 
         // Now the slow stream URL resolves late — must NOT hijack playback
-        resolveSlowStream!('https://server.local/api/tracks/10/stream?token=abc');
+        resolveSlowStream('https://server.local/api/tracks/10/stream?token=abc');
         await slowPromise;
 
         expect(get(currentTrack)?.id).toBe(11);

@@ -168,10 +168,9 @@
     </div>
 
     <div class="button-group-row" style="margin-top: var(--spacing-sm); gap: var(--spacing-sm); flex-wrap: wrap;">
-      <a href="https://discord.gg/27XRVQsBd9" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - var(--spacing-sm)); text-align: center;">{$_('settings.openDiscord')}</a>
-      <a href="https://resonate.audionplayer.com?ref=audion" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - var(--spacing-sm)); text-align: center;">{$_('settings.openResonate')}</a>
-      <a href="https://ko-fi.com/N4N5UMNR1" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - var(--spacing-sm)); text-align: center;">{$_('settings.openKofi', { default: 'Open Ko-fi' })}</a>
-      <a href="https://www.patreon.com/AudionPlayer" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - var(--spacing-sm)); text-align: center;">{$_('settings.openPatreon', { default: 'Open Patreon' })}</a>
+      <a href="https://github.com/playpixelpro/Audic-Desktop" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 100%; text-align: center;">Audic Desktop on GitHub</a>
+      <a href="https://ko-fi.com/playpixelpro" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - var(--spacing-sm)); text-align: center;">{$_('settings.openKofi', { default: 'Open Ko-fi' })}</a>
+      <a href="https://buymeacoffee.com/playpixelpro" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - var(--spacing-sm)); text-align: center;">Buy Me a Coffee</a>
     </div>
     </div>
   </div>

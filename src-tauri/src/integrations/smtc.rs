@@ -110,7 +110,7 @@ pub fn init(app_handle: AppHandle) -> Result<(), String> {
     let hwnd = get_hwnd(&app_handle)?;
 
     let config = PlatformConfig {
-        display_name: "Audion",
+        display_name: "Audic Desktop Music Player",
         dbus_name: "audion",
         hwnd,
     };

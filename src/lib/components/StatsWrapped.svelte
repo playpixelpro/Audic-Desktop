@@ -74,7 +74,9 @@
         };
         for (const alb of $topAlbums) {
             if (urls.length >= 4) break;
-            if (alb.album_art) pushUrl(getAlbumArtSrc(alb.album_art), alb.id);
+            const album = alb.album;
+            if (album.art_data) pushUrl(getAlbumArtSrc(album.art_data), album.id);
+            else if (album.art_path) pushUrl(getAlbumArtSrc(album.art_path, true), album.id);
         }
         for (const item of $topTracks) {
             if (urls.length >= 4) break;
@@ -295,7 +297,7 @@
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "900 40px Inter, sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillText("AUDION RECAP", 540, 120);
+                ctx.fillText("AUDIC RECAP", 540, 120);
 
                 if (currentSlide === 0) await drawIntro(ctx);
                 else if (currentSlide === 1) await drawTopTracks(ctx);
@@ -306,7 +308,7 @@
                 // Footer
                 ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
                 ctx.font = "bold 32px Inter, sans-serif";
-                ctx.fillText("AUDION", 540, 1820);
+                ctx.fillText("AUDIC", 540, 1820);
             }
 
             const dataUrl = canvas.toDataURL("image/png");
@@ -846,7 +848,7 @@
             ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
             ctx.font = "700 20px Inter, sans-serif";
             ctx.fillText(
-                $_("recap.aboardAudion", { values: { month: currentMonthName } }).toUpperCase(),
+                $_("recap.aboardAudic", { values: { month: currentMonthName } }).toUpperCase(),
                 width / 2,
                 cardY + cardH - 30,
             );
@@ -945,7 +947,7 @@
                                 {$_('recap.yourRecap')}
                             </h2>
                             <p in:fly={{ y: 30, duration: 600, delay: 500 }}>
-                                {$_('recap.aboardAudion', { values: { month: currentMonthName } })}
+                                {$_('recap.aboardAudic', { values: { month: currentMonthName } })}
                             </p>
                         </div>
                     </div>
@@ -1776,3 +1778,4 @@
         transform: scale(0.95);
     }
 </style>
+

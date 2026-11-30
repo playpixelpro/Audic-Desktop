@@ -1,6 +1,6 @@
 # Flatpak packaging (starter)
 
-This directory contains a first-pass Flatpak setup for Audion.
+This directory contains a first-pass Flatpak setup for Audic Desktop Music Player.
 
 ## Files
 

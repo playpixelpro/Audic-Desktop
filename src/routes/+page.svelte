@@ -183,8 +183,8 @@
   {#if notInTauri}
     <div class="loading-screen">
       <div class="logo">
-        <img src="/logo.png" alt={$_('app.logoAlt', { default: 'Audion Logo' })} width="48" height="48" />
-        <span>Audion</span>
+        <img src="/logo.png" alt={$_('app.logoAlt', { default: 'Audic logo' })} width="48" height="48" />
+        <span>Audic</span>
       </div>
       <p
         style="color: var(--text-primary); font-size: 1.1rem; margin-top: 1rem;"
@@ -203,12 +203,12 @@
       <div class="logo">
         <img
           src="/logo.png"
-          alt={$_('app.logoAlt', { default: 'Audion Logo' })}
+          alt={$_('app.logoAlt', { default: 'Audic logo' })}
           width="48"
           height="48"
           style="view-transition-name: app-logo-icon;"
         />
-        <span style="view-transition-name: app-logo-text;">Audion</span>
+        <span style="view-transition-name: app-logo-text;">Audic</span>
       </div>
       <div class="loading-spinner"></div>
       <p>{$_('app.loadingLibrary')}</p>

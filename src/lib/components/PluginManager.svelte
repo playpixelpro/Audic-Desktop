@@ -125,7 +125,7 @@
         multiple: false,
         filters: [
           {
-            name: 'Audion Plugins & Extensions (*.ext, *.audion-ext, *.sflx, *.js, *.zip)',
+            name: 'Plugins & Extensions (*.ext, *.audion-ext, *.sflx, *.js, *.zip)',
             extensions: ['ext', 'audion-ext', 'sflx', 'js', 'zip']
           },
           {

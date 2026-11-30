@@ -87,7 +87,7 @@
           <div class="toggle-info">
             <span class="setting-title">{$_('settings.enableSubsonic', { default: 'Enable Subsonic Integration' })}</span>
             <span class="setting-description">
-              {$_('settings.enableSubsonicDesc', { default: 'Connect to any Subsonic-compatible server and browse or stream your music library directly in Audion.' })}
+              {$_('settings.enableSubsonicDesc', { default: 'Connect to any Subsonic-compatible server and browse or stream your music library directly in Audic.' })}
             </span>
           </div>
           <button

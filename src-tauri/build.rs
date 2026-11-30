@@ -5,6 +5,9 @@ fn main() {
     if target_os == "android" {
         println!("cargo:rustc-link-lib=c++_shared");
     }
+    if target_os == "windows" {
+        println!("cargo:rerun-if-changed=icons/icon.ico");
+    }
 
     tauri_build::build()
 }

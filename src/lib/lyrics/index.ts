@@ -6,8 +6,12 @@
  */
 
 import { AppleMusic } from './applemusic';
+import { BetterLyrics } from './betterlyrics';
 import { Genius } from './genius';
+import { KuGou } from './kugou';
 import { LRCLib } from './lrclib';
+import { Unison } from './unison';
+import { YouLyPlus } from './youlyplus';
 import { FILTER_WORDS } from './constants';
 
 // ---------------------------------------------------------------------------
@@ -148,9 +152,13 @@ export interface LyricsSource {
 // Provider singletons
 // ---------------------------------------------------------------------------
 
-const _applemusic = new AppleMusic();
-const _genius     = new Genius();
-const _lrclib     = new LRCLib();
+const _applemusic   = new AppleMusic();
+const _betterlyrics = new BetterLyrics();
+const _youlyplus    = new YouLyPlus();
+const _lrclib       = new LRCLib();
+const _unison       = new Unison();
+const _kugou        = new KuGou();
+const _genius       = new Genius();
 
 // ---------------------------------------------------------------------------
 // Source registry
@@ -190,6 +198,44 @@ export const LYRICS_SOURCES: LyricsSource[] = [
     },
     
     {
+        id:     'betterlyrics',
+        label:  'BetterLyrics',
+        format: 'ttml',
+
+        async fetch(title, artist, album, duration) {
+            const raw = await _betterlyrics.getLyrics(title, artist, album, duration);
+            if (!raw) return null;
+            const parsed = this.parse(raw);
+            return parsed.lines.length > 0 ? parsed : null;
+        },
+
+        parse(raw) {
+            const lines = lyricsManager.parseTTML(raw);
+            const hasWordSync = lines.some(l => l.words && l.words.length > 0);
+            return { lines, source: 'betterlyrics', format: 'ttml', hasWordSync, hasSyllableSync: false, raw };
+        },
+    },
+
+    {
+        id:     'youlyplus',
+        label:  'YouLyPlus',
+        format: 'lrc',
+
+        async fetch(title, artist, album, duration, isrc) {
+            const raw = await _youlyplus.getLyrics(title, artist, album, duration, isrc);
+            if (!raw) return null;
+            const parsed = this.parse(raw);
+            return parsed.lines.length > 0 ? parsed : null;
+        },
+
+        parse(raw) {
+            const lines = lyricsManager.parseLRC(raw, true);
+            const hasWordSync = lines.some(l => l.words && l.words.length > 0);
+            return { lines, source: 'youlyplus', format: 'lrc', hasWordSync, hasSyllableSync: false, raw };
+        },
+    },
+
+    {
         id:     'lrclib',
         label:  'LRCLIB',
         format: 'lrc',
@@ -206,6 +252,46 @@ export const LYRICS_SOURCES: LyricsSource[] = [
             // LRCLIB only has line-level sync — skip the word-timing parser
             const lines = lyricsManager.parseLRC(raw, false);
             return { lines, source: 'lrclib', format: 'lrc', hasWordSync: false, hasSyllableSync: false, raw };
+        },
+    },
+
+    {
+        id:     'unison',
+        label:  'Unison',
+        format: 'lrc',
+
+        async fetch(title, artist, album, duration) {
+            const raw = await _unison.getLyrics(title, artist, album, duration);
+            if (!raw) return null;
+            const parsed = this.parse(raw);
+            return parsed.lines.length > 0 ? parsed : null;
+        },
+
+        parse(raw) {
+            const isTtml = raw.trimStart().toLowerCase().startsWith('<tt');
+            const lines = isTtml
+                ? lyricsManager.parseTTML(raw)
+                : lyricsManager.parseLRC(raw, true);
+            const hasWordSync = lines.some(l => l.words && l.words.length > 0);
+            return { lines, source: 'unison', format: 'lrc', hasWordSync, hasSyllableSync: false, raw };
+        },
+    },
+
+    {
+        id:     'kugou',
+        label:  'KuGou',
+        format: 'lrc',
+
+        async fetch(title, artist, album, duration) {
+            const raw = await _kugou.getLyrics(title, artist, album, duration);
+            if (!raw) return null;
+            const parsed = this.parse(raw);
+            return parsed.lines.length > 0 ? parsed : null;
+        },
+
+        parse(raw) {
+            const lines = lyricsManager.parseLRC(raw, false);
+            return { lines, source: 'kugou', format: 'lrc', hasWordSync: false, hasSyllableSync: false, raw };
         },
     },
 
@@ -596,7 +682,7 @@ class LyricsManager {
         if (!cleanedTitle) return null;
 
         try {
-            return await source.fetch(cleanedTitle, cleanedArtist, album, duration);
+            return await source.fetch(cleanedTitle, cleanedArtist, album, duration, isrc);
         } catch (err) {
             // log errors so fetch failures are distinguishable from "not found"
             console.warn(`[LyricsManager] fetchFromSource error (${sourceId}):`, err);
@@ -622,7 +708,7 @@ class LyricsManager {
 
         for (const source of LYRICS_SOURCES) {
             try {
-                const result = await source.fetch(cleanedTitle, cleanedArtist, album, duration);
+                const result = await source.fetch(cleanedTitle, cleanedArtist, album, duration, isrc);
                 if (result) return result;
             } catch (err) {
                 // log errors so fetch failures are distinguishable from "not found"

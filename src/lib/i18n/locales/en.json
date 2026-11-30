@@ -144,7 +144,7 @@
     "folderUriUnsupported": "Folder URI not supported yet. Please pick a local Music folder.",
     "scanCompleteNoTracks": "Scan complete — no new tracks found",
     "welcomeDescription": "Add a music folder to start listening",
-    "welcomeTitle": "Welcome to Audion"
+    "welcomeTitle": "Welcome to Audic"
   },
   "common": {
     "play": "Play",
@@ -557,7 +557,7 @@
     "moveDownShort": "Move down",
     "toggleSource": "Enable {name}",
     "startup": "Startup",
-    "startupSubtitle": "Choose what happens when Audion launches",
+    "startupSubtitle": "Choose what happens when Audic launches",
     "startupPage": "Startup page",
     "startupPageDesc": "Page to show when the app launches",
     "startupHome": "Home",
@@ -572,7 +572,7 @@
     "startupSettings": "Settings",
     "startupLastVisited": "Last visited page",
     "launchOnStartup": "Launch on startup",
-    "launchOnStartupDesc": "Automatically start Audion when you log in",
+    "launchOnStartupDesc": "Automatically start Audic when you log in",
     "themeBrowser": "Skin Browser",
     "themeBrowserSubtitle": "Browse and install community skins",
     "skins": "Skins & Themes",
@@ -677,9 +677,9 @@
     "subsonicConnected": "Connected · {url}",
     "subsonicSubtitle": "Stream from Navidrome, Airsonic, Jellyfin, and more",
     "subsonicEnable": "Enable Subsonic Integration",
-    "subsonicEnableDesc": "Connect to any Subsonic-compatible server and browse or stream your music library directly in Audion.",
+    "subsonicEnableDesc": "Connect to any Subsonic-compatible server and browse or stream your music library directly in Audic.",
     "enableSubsonic": "Enable Subsonic Integration",
-    "enableSubsonicDesc": "Connect to any Subsonic-compatible server and browse or stream your music library directly in Audion.",
+    "enableSubsonicDesc": "Connect to any Subsonic-compatible server and browse or stream your music library directly in Audic.",
     "toggleSubsonic": "Toggle Subsonic integration",
     "subsonicUrl": "Server URL",
     "subsonicUrlDesc": "Include port if needed, e.g. https://music.example.com or http://192.168.1.10:4533",
@@ -751,7 +751,7 @@
     "lastFm": "Last.fm",
     "lastFmDesc": "Automatically scrobble your plays and live now-playing status to Last.fm",
     "lastFmAuth": "Account Connection",
-    "lastFmAuthHelp": "Authorize Audion in your web browser. When approved, you will be redirected back automatically.",
+    "lastFmAuthHelp": "Authorize the Last.fm connection in your web browser. When approved, you will be redirected back automatically.",
     "lastFmAuthToken": "Last.fm Auth Token",
     "manualTokenFallback": "Browser didn't redirect? Paste token manually",
     "toggleLastFm": "Toggle Last.fm",
@@ -858,7 +858,7 @@
     "capabilityLyrics": "Lyrics"
   },
   "app": {
-    "logoAlt": "Audion Logo",
+    "logoAlt": "Audic Logo",
     "loadingLibrary": "Loading your music library...",
     "tauriRequired": "Please open the Tauri desktop app",
     "tauriRequiredDesc": "This app requires the Tauri desktop window to function.",
@@ -918,7 +918,7 @@
     "guestModeWarning": "Guest mode: Sync limited to local network",
     "localPlayback": "Local Playback",
     "noDevicesFound": "No other devices discovered",
-    "noDevicesHint": "Ensure Audion is open on your other devices.",
+    "noDevicesHint": "Ensure Audic is open on your other devices.",
     "offline": "Offline",
     "playHere": "Play Here",
     "readyToStream": "Ready to stream",
@@ -1194,7 +1194,7 @@
     "inMusic": "in Music",
     "yourSound": "Your Sound",
     "yourTop": "Your Top",
-    "aboardAudion": "{month} aboard Audion",
+    "aboardAudion": "{month} aboard Audic",
     "recapYear": "RECAP {year}"
   },
   "recs": {

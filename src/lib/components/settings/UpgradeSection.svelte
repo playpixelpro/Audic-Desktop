@@ -40,7 +40,7 @@
         </div>
         <div class="pill-badge accent">{$_('settings.support')}</div>
       </div>
-      <a href="https://ko-fi.com/N4N5UMNR1" target="_blank" rel="noreferrer" class="btn-primary-compact" style="margin-top: var(--spacing-sm); text-align: center;">{$_('settings.supportOnKofi')}</a>
+      <a href="https://ko-fi.com/playpixelpro" target="_blank" rel="noreferrer" class="btn-primary-compact" style="margin-top: var(--spacing-sm); text-align: center;">{$_('settings.supportOnKofi')}</a>
     {:else if $isOnTrial}
       <div class="card-header-row">
         <div class="card-title-group">
@@ -54,7 +54,7 @@
           {$_('settings.validUntil')} {formatSupporterUntil($authState.supporter_until)}
         {/if}
       </p>
-      <a href="https://ko-fi.com/N4N5UMNR1" target="_blank" rel="noreferrer" class="btn-primary-compact" style="margin-top: var(--spacing-sm); text-align: center;">{$_('settings.supportToKeepAccess', { default: 'Keep Access — Support on Ko-fi' })}</a>
+      <a href="https://ko-fi.com/playpixelpro" target="_blank" rel="noreferrer" class="btn-primary-compact" style="margin-top: var(--spacing-sm); text-align: center;">{$_('settings.supportToKeepAccess', { default: 'Keep Access — Support on Ko-fi' })}</a>
     {:else}
       <div class="card-header-row">
         <div class="card-title-group">

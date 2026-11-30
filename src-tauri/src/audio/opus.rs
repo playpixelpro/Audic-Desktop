@@ -158,7 +158,7 @@ fn probe_opus(
 
 pub struct OpusSource {
     pub format: Box<dyn FormatReader>,
-    pub decoder: AnyOpusDecoder,
+    decoder: AnyOpusDecoder,
     /// retained so seek() and the ResetRequired path in refill() can rebuild the decoder with identical parameters
     channel_mapping: Option<ChannelMappingTable>,
     pub track_id: u32,

@@ -295,7 +295,7 @@
                 {$_('settings.runOwnServerDesc')}
               </span>
               <a
-                href="https://github.com/dupitydumb/audion-server-docker"
+                href="https://github.com/playpixelpro/Audic-Desktop"
                 target="_blank"
                 rel="noreferrer"
                 class="docker-guide-link"

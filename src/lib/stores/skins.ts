@@ -140,7 +140,7 @@ export async function importSkinToFolder(): Promise<void> {
             const { readTextFile } = await import('@tauri-apps/plugin-fs');
             const selected = await open({
                 filters: [
-                    { name: 'Audion Skin & Theme', extensions: ['audionskin', 'audiotheme', 'json'] },
+                    { name: 'Audic Skin & Theme', extensions: ['audionskin', 'audiotheme', 'json'] },
                 ],
                 multiple: false,
             });

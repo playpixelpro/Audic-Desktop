@@ -124,6 +124,6 @@ pub fn validate_paths(paths: &[&Path]) -> Result<(), String> {
 pub fn init_logger() {
     let _ = env_logger::builder()
         .filter_level(log::LevelFilter::Info)
-        .filter_module("audion_lib::security", log::LevelFilter::Debug)
+        .filter_module("audic_lib::security", log::LevelFilter::Debug)
         .try_init();
 }

@@ -1,6 +1,6 @@
 # Developer Guide: GitHub Management
 
-This guide establishes standards for contributing to the Audion project via GitHub. Following these conventions ensures consistency and clarity in our version control history.
+This guide establishes standards for contributing to the Audic Desktop Music Player project via GitHub. Following these conventions ensures consistency and clarity in our version control history.
 
 ---
 

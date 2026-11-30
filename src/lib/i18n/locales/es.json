@@ -1,6 +1,6 @@
 {
   "app": {
-    "logoAlt": "Logo de Audion",
+    "logoAlt": "Logo de Audic",
     "tauriRequired": "Abre la aplicación de escritorio Tauri",
     "tauriRequiredDesc": "Esta aplicación requiere la ventana de escritorio de Tauri para funcionar.",
     "tauriRunHint": "La ventana de Tauri debería abrirse automáticamente al ejecutar",
@@ -201,7 +201,7 @@
     "lastFm": "Last.fm",
     "lastFmDesc": "Envía automáticamente tus reproducciones y el estado «reproduciendo» a Last.fm",
     "lastFmAuth": "Conexión de cuenta",
-    "lastFmAuthHelp": "Autoriza Audion en tu navegador. Al aprobarlo, volverás automáticamente.",
+    "lastFmAuthHelp": "Autoriza la conexión con Last.fm en tu navegador. Al aprobarlo, volverás automáticamente.",
     "lastFmAuthToken": "Token de autenticación de Last.fm",
     "manualTokenFallback": "¿El navegador no redirigió? Pega el token manualmente",
     "toggleLastFm": "Activar Last.fm",
@@ -417,9 +417,9 @@
     "subsonicConnected": "Conectado · {url}",
     "subsonicSubtitle": "Transmite desde Navidrome, Airsonic, Jellyfin y más",
     "subsonicEnable": "Activar integración Subsonic",
-    "subsonicEnableDesc": "Conéctate a cualquier servidor compatible con Subsonic y explora o transmite tu biblioteca en Audion.",
+    "subsonicEnableDesc": "Conéctate a cualquier servidor compatible con Subsonic y explora o transmite tu biblioteca en Audic.",
     "enableSubsonic": "Activar integración Subsonic",
-    "enableSubsonicDesc": "Conéctate a cualquier servidor compatible con Subsonic y explora o transmite tu biblioteca en Audion.",
+    "enableSubsonicDesc": "Conéctate a cualquier servidor compatible con Subsonic y explora o transmite tu biblioteca en Audic.",
     "toggleSubsonic": "Alternar integración Subsonic",
     "subsonicUrl": "URL del Servidor",
     "subsonicUrlDesc": "Incluye el puerto si es necesario, p. ej. https://music.example.com o http://192.168.1.10:4533",

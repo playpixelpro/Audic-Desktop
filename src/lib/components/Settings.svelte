@@ -133,7 +133,7 @@
       tab: "general",
       tabLabel: "General",
       title: "Startup Page",
-      subtitle: "Choose which view appears when Audion opens",
+      subtitle: "Choose which view appears when Audic opens",
       keywords: [
         "startup",
         "launch",
@@ -150,7 +150,7 @@
       tab: "general",
       tabLabel: "General",
       title: "Launch on Startup",
-      subtitle: "Automatically start Audion when your computer boots up",
+      subtitle: "Automatically start Audic when your computer boots up",
       keywords: [
         "autostart",
         "boot",
@@ -825,7 +825,7 @@
       tabLabel: "Privacy & Data",
       title: "Remote Control API",
       subtitle:
-        "Allow external devices on your local network to discover and control Audion",
+        "Allow external devices on your local network to discover and control Audic",
       keywords: [
         "privacy",
         "remote control",
@@ -895,7 +895,7 @@
       targetElementId: "setting-about-app",
       tab: "about",
       tabLabel: "About",
-      title: "About Audion & Updates",
+      title: "About Audic & Updates",
       subtitle: "Version info, credits, release notes, and OTA update checks",
       keywords: [
         "about",
@@ -914,21 +914,20 @@
       targetElementId: "setting-support-audion",
       tab: "about",
       tabLabel: "About",
-      title: "Support Audion & Community Links",
+      title: "Support & Project Links",
       subtitle:
-        "Ko-fi, Patreon, Discord server, Resonate playlists, and GitHub",
+        "Ko-fi, Buy Me a Coffee, and Audic Desktop GitHub",
       keywords: [
         "support",
         "donate",
-        "patreon",
+        "buymeacoffee",
+        "buy me a coffee",
         "pro",
         "kofi",
         "ko-fi",
-        "discord",
-        "resonate",
-        "community",
         "github",
         "issues",
+        "playpixelpro",
       ],
     },
   ];

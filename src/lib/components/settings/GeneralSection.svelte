@@ -130,7 +130,7 @@
     <SettingRow
       id="setting-startup-page"
       label={$_('settings.startupPage', { default: 'Startup page' })}
-      description={$_('settings.startupPageDesc', { default: 'Choose which view appears when Audion opens.' })}
+      description={$_('settings.startupPageDesc', { default: 'Choose which view appears when Audic opens.' })}
     >
       <div class="device-dropdown-wrap" bind:this={startupPageDropdownRef}>
         <button
@@ -179,7 +179,7 @@
       <SettingRow
         id="setting-autostart"
         label={$_('settings.launchOnStartup', { default: 'Launch on startup' })}
-        description={$_('settings.launchOnStartupDesc', { default: 'Automatically start Audion when your computer boots up.' })}
+        description={$_('settings.launchOnStartupDesc', { default: 'Automatically start Audic when your computer boots up.' })}
         disabled={autostartPending}
       >
         <SettingToggle

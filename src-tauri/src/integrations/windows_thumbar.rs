@@ -555,7 +555,7 @@ mod windows_impl {
             return Err("Failed to fetch current window procedure".into());
         }
 
-        let previous = unsafe { SetWindowLongPtrW(hwnd, GWLP_WNDPROC, thumbar_wndproc as _) };
+        let previous = unsafe { SetWindowLongPtrW(hwnd, GWLP_WNDPROC, thumbar_wndproc as *const () as _) };
         if previous == 0 {
             return Err("Failed to install thumbar window procedure".into());
         }

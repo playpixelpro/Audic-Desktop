@@ -2,7 +2,7 @@
   import { createEventDispatcher } from "svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { theme, parseSkinPackage } from "$lib/stores/theme";
-  import { browser } from "$app/environment";
+  import { browser } from "$app/env";
   import { isTauri, saveLocalSkin } from "$lib/api/tauri";
   import { refreshLocalSkins } from "$lib/stores/skins";
   import { _ } from "svelte-i18n";
@@ -99,7 +99,7 @@
 
   async function openSubmit() {
     if (!browser) return;
-    const url = 'https://dupitydumb.github.io/audion-theme/submit.html';
+    const url = 'https://github.com/playpixelpro/Audic-Desktop';
     if (isTauri()) {
       try {
         const { openUrl } = await import('@tauri-apps/plugin-opener');

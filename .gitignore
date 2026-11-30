@@ -89,3 +89,9 @@ src-tauri/gen/android/key.properties
 
 # Local planning docs
 docs/
+
+# Windows installer build output & sync-server secrets
+packaging/windows/output/
+sync-server/.secrets
+sync-server/.cloudflare/
+sync-server/.wrangler/

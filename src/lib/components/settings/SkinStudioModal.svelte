@@ -530,7 +530,7 @@ return () => cancelAnimationFrame(animId);`,
         const path = await save({
           defaultPath: fileName,
           filters: [
-            { name: "Audion Skin", extensions: ["audionskin", "audiotheme"] },
+            { name: "Audic Skin", extensions: ["audionskin", "audiotheme"] },
             { name: "JSON", extensions: ["json"] },
           ],
         });
@@ -557,7 +557,7 @@ return () => cancelAnimationFrame(animId);`,
         const { readTextFile } = await import("@tauri-apps/plugin-fs");
         const selected = await open({
           filters: [
-            { name: "Audion Skin & Theme", extensions: ["audionskin", "audiotheme", "json"] },
+            { name: "Audic Skin & Theme", extensions: ["audionskin", "audiotheme", "json"] },
           ],
           multiple: false,
         });
@@ -640,7 +640,7 @@ return () => cancelAnimationFrame(animId);`,
           </div>
           <div>
             <h2 id="skin-studio-title" class="studio-title">Skin Studio</h2>
-            <p class="studio-subtitle">Author, edit, and style Audion skins with custom CSS & schemes</p>
+            <p class="studio-subtitle">Author, edit, and style Audic skins with custom CSS & schemes</p>
           </div>
         </div>
 
@@ -651,7 +651,7 @@ return () => cancelAnimationFrame(animId);`,
               class="header-action-btn"
               class:active={viewMode === 'docked'}
               on:click={toggleDockMode}
-              title={viewMode === 'docked' ? 'Center Modal' : 'Dock to Side (keeps Audion interactive)'}
+              title={viewMode === 'docked' ? 'Center Modal' : 'Dock to Side (keeps Audic interactive)'}
               aria-label={viewMode === 'docked' ? 'Center modal' : 'Dock to side'}
             >
               <Icon name={viewMode === 'docked' ? 'maximize' : 'minimize'} size={15} />
@@ -734,7 +734,7 @@ return () => cancelAnimationFrame(animId);`,
           <div class="tab-pane" role="tabpanel" aria-label="Styles">
             <div class="pane-toolbar">
               <span class="pane-hint">
-                Write standard CSS to style any Audion element. Custom styles inject live.
+                Write standard CSS to style any Audic element. Custom styles inject live.
               </span>
               <div class="preview-toggle-wrap">
                 <label class="toggle-label">

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Audion",
-  "version": "1.6.0",
-  "identifier": "com.audionplayer.audion",
+  "productName": "Audic Desktop Music Player",
+  "version": "2.0.0",
+  "identifier": "com.audion.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Audion",
+        "title": "Audic Desktop Music Player",
         "width": 1600,
         "height": 900,
         "minWidth": 360,
@@ -98,42 +98,60 @@
         "role": "Viewer"
       },
       {
-        "ext": ["mp2", "mp1"],
+        "ext": [
+          "mp2",
+          "mp1"
+        ],
         "name": "MPEG Audio",
         "description": "MPEG Layer I/II Audio File",
         "mimeType": "audio/mpeg",
         "role": "Viewer"
       },
       {
-        "ext": ["flac"],
+        "ext": [
+          "flac"
+        ],
         "name": "FLAC Audio",
         "description": "FLAC Audio File",
         "mimeType": "audio/flac",
         "role": "Viewer"
       },
       {
-        "ext": ["wav", "wave"],
+        "ext": [
+          "wav",
+          "wave"
+        ],
         "name": "WAV Audio",
         "description": "WAV Audio File",
         "mimeType": "audio/wav",
         "role": "Viewer"
       },
       {
-        "ext": ["aiff", "aif", "aifc", "afc"],
+        "ext": [
+          "aiff",
+          "aif",
+          "aifc",
+          "afc"
+        ],
         "name": "AIFF Audio",
         "description": "AIFF Audio File",
         "mimeType": "audio/aiff",
         "role": "Viewer"
       },
       {
-        "ext": ["caf"],
+        "ext": [
+          "caf"
+        ],
         "name": "CAF Audio",
         "description": "Core Audio Format File",
         "mimeType": "audio/x-caf",
         "role": "Viewer"
       },
       {
-        "ext": ["ogg", "oga"],
+        "ext": [
+          "ogg",
+          "oga"
+        ],
         "name": "OGG Audio",
         "description": "OGG Vorbis Audio File",
         "mimeType": "audio/ogg",
@@ -149,28 +167,39 @@
         "role": "Viewer"
       },
       {
-        "ext": ["m4a", "m4b", "m4p", "m4r"],
+        "ext": [
+          "m4a",
+          "m4b",
+          "m4p",
+          "m4r"
+        ],
         "name": "M4A Audio",
         "description": "M4A Audio File",
         "mimeType": "audio/mp4",
         "role": "Viewer"
       },
       {
-        "ext": ["mp4"],
+        "ext": [
+          "mp4"
+        ],
         "name": "MP4 Audio",
         "description": "MP4 Audio File",
         "mimeType": "audio/mp4",
         "role": "Viewer"
       },
       {
-        "ext": ["mov"],
+        "ext": [
+          "mov"
+        ],
         "name": "QuickTime Audio",
         "description": "QuickTime Audio File",
         "mimeType": "video/quicktime",
         "role": "Viewer"
       },
       {
-        "ext": ["aac"],
+        "ext": [
+          "aac"
+        ],
         "name": "AAC Audio",
         "description": "AAC Audio File",
         "mimeType": "audio/aac",
@@ -186,21 +215,34 @@
         "role": "Viewer"
       },
       {
-        "ext": ["mka"],
+        "ext": [
+          "mka"
+        ],
         "name": "Matroska Audio",
         "description": "Matroska Audio File",
         "mimeType": "audio/x-matroska",
         "role": "Viewer"
       },
       {
-        "ext": ["webm"],
+        "ext": [
+          "webm"
+        ],
         "name": "WebM Audio",
         "description": "WebM Audio File",
         "mimeType": "audio/webm",
         "role": "Viewer"
       }
     ],
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "wix": {
+        "upgradeCode": "45873b37-8b49-55c0-8e9f-5af62965033e"
+      },
+      "nsis": {
+        "uninstallerIcon": "icons/icon.ico",
+        "installerIcon": "icons/icon.ico"
+      }
+    }
   },
   "plugins": {
     "deep-link": {
@@ -219,9 +261,9 @@
       ]
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBCMUVDOTEzMzUyRkVCQUUKUldTdTZ5ODFFOGtlQzZYOHRMVXRDOElITW1qQVdiV3p3OGFUZ2R3YWFhbjNnb2JvcWZRY09QQlcK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMzN0FERUU3MzQ1NTcyOEYKUldTUGNsVTA1OTU2dzBhQ2tRMEJrcnk0cFNyQVNnZVRNK1J0bXlxazVuTlRHVmVNMWhkcCtXQlQK",
       "endpoints": [
-        "https://github.com/dupitydumb/Audion/releases/latest/download/latest.json"
+        "https://github.com/playpixelpro/Audic-Desktop/releases/latest/download/latest.json"
       ]
     }
   }

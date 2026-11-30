@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.audionplayer.audion</id>
-  <name>Audion</name>
+  <id>com.audion.app</id>
+  <name>Audic Desktop Music Player</name>
   <summary>A modern local music player</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="com.audion">
-    <name>Audion Contributors</name>
+    <name>Audic Contributors</name>
   </developer>
   <description>
     <p>
-      Audion is a privacy-focused local music player with a modern interface,
+      Audic is a privacy-focused local music player with a modern interface,
       metadata management, lyrics support, and plugin extensibility.
     </p>
   </description>
   <launchable type="desktop-id">com.audion.app.desktop</launchable>
-  <url type="homepage">https://github.com/dupitydumb/Audion</url>
-  <url type="bugtracker">https://github.com/dupitydumb/Audion/issues</url>
+  <url type="homepage">https://github.com/dupitydumb/Audic</url>
+  <url type="bugtracker">https://github.com/dupitydumb/Audic/issues</url>
   <content_rating type="oars-1.1" />
   <releases>
     <release version="1.5.0" date="2026-11-23" />
@@ -25,3 +25,4 @@
     <release version="1.4.1" date="2026-09-28" />
   </releases>
 </component>
+

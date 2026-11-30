@@ -33,7 +33,7 @@
         </div>
         <div class="support-grid">
           <a
-            href="https://ko-fi.com/N4N5UMNR1"
+            href="https://ko-fi.com/playpixelpro"
             target="_blank"
             rel="noreferrer"
             class="support-platform-card kofi"
@@ -42,13 +42,13 @@
             <span class="platform-tag">{$_('settings.kofiTag')}</span>
           </a>
           <a
-            href="https://www.patreon.com/AudionPlayer"
+            href="https://buymeacoffee.com/playpixelpro"
             target="_blank"
             rel="noreferrer"
-            class="support-platform-card patreon"
+            class="support-platform-card buymeacoffee"
           >
-            <span class="platform-name">Patreon</span>
-            <span class="platform-tag">{$_('settings.patreonTag')}</span>
+            <span class="platform-name">Buy Me a Coffee</span>
+            <span class="platform-tag">{$_('settings.buyMeACoffeeTag', { default: 'One-time & Support' })}</span>
           </a>
         </div>
 

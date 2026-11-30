@@ -1,4 +1,4 @@
-// adds "Play with Audion" to the right click context menu for supported audio files, under:
+// adds "Play with Audic" to the right click context menu for supported audio files, under:
 //   HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.<ext>\shell\Audion.Play
 //
 // clicking the entry launches Audion.exe with the file path as argv[1]
@@ -69,7 +69,7 @@ mod windows_impl {
                 format!("Software\\Classes\\SystemFileAssociations\\.{ext}\\shell\\Audion.Play");
 
             let verb_key = create_key(HKEY_CURRENT_USER, &base)?;
-            set_string_value(verb_key, None, "Play with Audion")?;
+            set_string_value(verb_key, None, "Play with Audic")?;
             set_string_value(verb_key, Some("Icon"), &format!("\"{exe_str}\""))?;
             unsafe {
                 let _ = RegCloseKey(verb_key);

@@ -3,7 +3,6 @@
   import { supportsOta, otaState, otaEnabled, setOtaEnabled, startOtaDownload, installOtaNow, deferOtaInstallToClose, skipOtaVersion, type PendingUpdateNotes } from "$lib/stores/otaUpdate";
   import { updates } from "$lib/stores/updates";
   import UpdatePopup from "../UpdatePopup.svelte";
-  import { appSettings } from "$lib/stores/settings";
   import { slide } from "svelte/transition";
   import { createEventDispatcher } from "svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -58,9 +57,9 @@
     <!-- About App Card -->
     <div class="settings-card" id="setting-about-app">
         <div class="about-row">
-          <div class="app-logo-sm">Audion</div>
+          <img class="app-logo-sm" src="/logo.png" alt="" width="48" height="48" />
           <div class="about-details">
-            <span class="setting-title" style="font-size: 1.1rem; font-weight: 700;">Audion {__APP_VERSION__}</span>
+            <span class="setting-title" style="font-size: 1.1rem; font-weight: 700;">Audic Desktop Music Player {__APP_VERSION__}</span>
             <span class="setting-description">{$_('settings.modernPlayerDesc', { default: 'Modern, high-performance music player with native audio engine, synced karaoke lyrics, and cloud synchronization.' })}</span>
           </div>
         </div>
@@ -148,14 +147,14 @@
         {/if}
       </div>
 
-      <!-- Single Consolidated Support & Community Section -->
+      <!-- Support & Project Attribution Section -->
       <div class="settings-card support-card-premium" id="setting-support-audion" style="margin-top: var(--spacing-md);">
         <div class="premium-card-badge">{$_('settings.support', { default: 'Support' })}</div>
         <div class="support-content">
           <div class="support-text">
-            <h3 class="support-title">{$_('settings.supportAudion', { default: 'Support Audion Development' })}</h3>
+            <h3 class="support-title">Support Audic Development</h3>
             <p class="support-description">
-              {$_('settings.supportDesc', { default: 'Audion is built with care as open software. Your support helps cover server infrastructure, lyrics APIs, and active development.' })}
+              Audic is maintained by PlayPixelPro as open-source software. Your support helps fund ongoing development and improvements.
             </p>
           </div>
           <div class="support-icon-large">
@@ -165,7 +164,7 @@
 
         <div class="support-grid">
           <a
-            href="https://ko-fi.com/N4N5UMNR1"
+            href="https://ko-fi.com/playpixelpro"
             target="_blank"
             rel="noreferrer"
             class="support-platform-card kofi"
@@ -174,108 +173,28 @@
             <span class="platform-tag">{$_('settings.kofiTag', { default: 'One-time & Membership' })}</span>
           </a>
           <a
-            href="https://www.patreon.com/AudionPlayer"
+            href="https://buymeacoffee.com/playpixelpro"
             target="_blank"
             rel="noreferrer"
-            class="support-platform-card patreon"
+            class="support-platform-card buymeacoffee"
           >
-            <span class="platform-name">Patreon</span>
-            <span class="platform-tag">{$_('settings.patreonTag', { default: 'Supporter Benefits' })}</span>
+            <span class="platform-name">Buy Me a Coffee</span>
+            <span class="platform-tag">{$_('settings.buyMeACoffeeTag', { default: 'One-time & Support' })}</span>
           </a>
         </div>
 
         <div class="divider"></div>
 
-        <span class="setting-title" style="font-size: 0.875rem;">{$_('settings.playerBarButtons', { default: 'Player Bar Buttons' })}</span>
-        <span class="setting-description">{$_('settings.playerBarButtonsDesc', { default: 'Toggle quick access community and support buttons shown in the player bar' })}</span>
-
-        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
-          <div class="toggle-container compact-toggle">
-            <div class="toggle-info">
-              <span class="setting-title" style="font-size: 0.8125rem;">{$_('settings.kofiButton', { default: 'Ko-fi button' })}</span>
-            </div>
-            <button
-              class="toggle-btn"
-              class:active={$appSettings.showKofi}
-              on:click={() => appSettings.setShowKofi(!$appSettings.showKofi)}
-              role="switch"
-              aria-checked={$appSettings.showKofi}
-              aria-label={$_('settings.toggleKofiButton', { default: 'Toggle Ko-fi Button' })}
-            >
-              <div class="toggle-handle"></div>
-            </button>
-          </div>
-
-          <div class="toggle-container compact-toggle">
-            <div class="toggle-info">
-              <span class="setting-title" style="font-size: 0.8125rem;">{$_('settings.patreonButton', { default: 'Patreon button' })}</span>
-            </div>
-            <button
-              class="toggle-btn"
-              class:active={$appSettings.showPatreon}
-              on:click={() => appSettings.setShowPatreon(!$appSettings.showPatreon)}
-              role="switch"
-              aria-checked={$appSettings.showPatreon}
-              aria-label={$_('settings.togglePatreonButton', { default: 'Toggle Patreon Button' })}
-            >
-              <div class="toggle-handle"></div>
-            </button>
-          </div>
-
-          <div class="toggle-container compact-toggle">
-            <div class="toggle-info">
-              <span class="setting-title" style="font-size: 0.8125rem;">{$_('settings.discordButton', { default: 'Discord button' })}</span>
-            </div>
-            <button
-              class="toggle-btn"
-              class:active={$appSettings.showDiscord}
-              on:click={() => appSettings.setShowDiscord(!$appSettings.showDiscord)}
-              role="switch"
-              aria-checked={$appSettings.showDiscord}
-              aria-label={$_('settings.toggleDiscordButton', { default: 'Toggle Discord Button' })}
-            >
-              <div class="toggle-handle"></div>
-            </button>
-          </div>
-
-          <div class="toggle-container compact-toggle">
-            <div class="toggle-info">
-              <span class="setting-title" style="font-size: 0.8125rem;">{$_('settings.resonateButton', { default: 'Resonate button' })}</span>
-            </div>
-            <button
-              class="toggle-btn"
-              class:active={$appSettings.showResonate}
-              on:click={() => appSettings.setShowResonate(!$appSettings.showResonate)}
-              role="switch"
-              aria-checked={$appSettings.showResonate}
-              aria-label={$_('settings.toggleResonateButton', { default: 'Toggle Resonate Button' })}
-            >
-              <div class="toggle-handle"></div>
-            </button>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <span class="setting-title" style="font-size: 0.875rem;">{$_('settings.communityLinks', { default: 'Community & Resources' })}</span>
         <div class="button-group-row" style="margin-top: 8px; gap: 8px; flex-wrap: wrap;">
-          <a href="https://discord.gg/27XRVQsBd9" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - 8px); text-align: center; justify-content: center;">
-            <Icon name="message-circle" size={13} />
-            <span>{$_('settings.openDiscord', { default: 'Discord Server' })}</span>
-          </a>
-          <a href="https://resonate.audionplayer.com?ref=audion" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - 8px); text-align: center; justify-content: center;">
-            <Icon name="radio" size={13} />
-            <span>{$_('settings.openResonate', { default: 'Resonate Playlists' })}</span>
-          </a>
-          <a href="https://github.com/dupitydumb/Audion" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - 8px); text-align: center; justify-content: center;">
+          <a href="https://github.com/playpixelpro/Audic-Desktop" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 100%; text-align: center; justify-content: center;">
             <Icon name="github" size={13} />
-            <span>{$_('settings.openGithub', { default: 'GitHub & Issues' })}</span>
-          </a>
-          <a href="https://github.com/dupitydumb/audion-server-docker" target="_blank" rel="noreferrer" class="btn-outline-compact" style="flex: 1 1 calc(50% - 8px); text-align: center; justify-content: center;">
-            <Icon name="server" size={13} />
-            <span>{$_('settings.dockerSetupGuide', { default: 'Docker Server' })}</span>
+            <span>Audic Desktop on GitHub (PlayPixelPro)</span>
           </a>
         </div>
+
+        <p class="setting-description" style="margin-top: 12px; opacity: 0.8;">
+          Based on the original Audion open-source music player by AvKov (dupitydumb).
+        </p>
       </div>
     </div>
 </section>

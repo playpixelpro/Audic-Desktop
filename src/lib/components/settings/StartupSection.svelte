@@ -96,7 +96,7 @@
     <Icon name="power" size="lg" className="accordion-icon" />
     <div class="accordion-header-info">
       <span class="accordion-title">{$_('settings.startup', { default: 'Startup' })}</span>
-      <span class="accordion-subtitle">{$_('settings.startupSubtitle', { default: 'Choose what happens when Audion launches' })}</span>
+      <span class="accordion-subtitle">{$_('settings.startupSubtitle', { default: 'Choose what happens when Audic launches' })}</span>
     </div>
     <Icon name="chevron-down" size={16} className="accordion-chevron {open ? 'rotated' : ''}" />
   </button>
@@ -181,7 +181,7 @@
           <div class="toggle-container">
             <div class="toggle-info">
               <span class="setting-title">{$_('settings.launchOnStartup', { default: 'Launch on startup' })}</span>
-              <span class="setting-description">{$_('settings.launchOnStartupDesc', { default: 'Automatically start Audion when you log in' })}</span>
+              <span class="setting-description">{$_('settings.launchOnStartupDesc', { default: 'Automatically start Audic when you log in' })}</span>
             </div>
             <button
               class="toggle-btn"

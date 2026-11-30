@@ -15,7 +15,7 @@
 
   export let items: ReorderItem[] = [];
   export let title: string = "Source Priority";
-  export let description: string = "Drag to reorder sources or toggle them on and off. Audion searches sources in this order.";
+  export let description: string = "Drag to reorder sources or toggle them on and off. Audic searches sources in this order.";
 
   const dispatch = createEventDispatcher<{
     change: { items: ReorderItem[]; raw: string };

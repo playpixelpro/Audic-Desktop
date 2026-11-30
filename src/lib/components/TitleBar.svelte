@@ -241,7 +241,7 @@
                     </button>
                 </div>
             {:else}
-                <span class="mobile-title">Audion</span>
+                <span class="mobile-title">Audic</span>
                 <button
                     class="nav-btn search-toggle-btn"
                     on:click={() => (mobileSearchOpen = true)}

@@ -1,17 +1,17 @@
 <div align="center">
 
-<img alt="Audion" src="promotional/audion-banner@2x.png" width="520" height="auto" />
+<img alt="Audic" src="promotional/audic-banner@2x.png" width="520" height="auto" />
 
 <p>
   <strong>A local-first music player for your own library</strong>
 </p>
 
 <p>
-  <a href="https://github.com/dupitydumb/Audion/releases/latest"><img src="https://img.shields.io/github/v/release/dupitydumb/Audion?style=for-the-badge&labelColor=0d1117" alt="Version"></a>
-  <a href="https://github.com/dupitydumb/Audion/releases"><img src="https://img.shields.io/github/downloads/dupitydumb/Audion/total?style=for-the-badge&logo=github&labelColor=0d1117" alt="Downloads"></a>
-  <a href="https://github.com/dupitydumb/Audion/stargazers"><img src="https://img.shields.io/github/stars/dupitydumb/Audion?style=for-the-badge&logo=github&labelColor=0d1117" alt="Stars"></a>
-  <a href="https://github.com/dupitydumb/Audion/blob/master/LICENSE"><img src="https://img.shields.io/github/license/dupitydumb/Audion?style=for-the-badge&labelColor=0d1117" alt="License"></a>
-  <a href="https://aur.archlinux.org/packages/audion-bin"><img src="https://img.shields.io/aur/version/audion-bin?style=for-the-badge&logo=arch-linux&labelColor=0d1117" alt="AUR"></a>
+  <a href="https://github.com/dupitydumb/Audic/releases/latest"><img src="https://img.shields.io/github/v/release/dupitydumb/Audic?style=for-the-badge&labelColor=0d1117" alt="Version"></a>
+  <a href="https://github.com/dupitydumb/Audic/releases"><img src="https://img.shields.io/github/downloads/dupitydumb/Audic/total?style=for-the-badge&logo=github&labelColor=0d1117" alt="Downloads"></a>
+  <a href="https://github.com/dupitydumb/Audic/stargazers"><img src="https://img.shields.io/github/stars/dupitydumb/Audic?style=for-the-badge&logo=github&labelColor=0d1117" alt="Stars"></a>
+  <a href="https://github.com/dupitydumb/Audic/blob/master/LICENSE"><img src="https://img.shields.io/github/license/dupitydumb/Audic?style=for-the-badge&labelColor=0d1117" alt="License"></a>
+  <a href="https://aur.archlinux.org/packages/audic-bin"><img src="https://img.shields.io/aur/version/audic-bin?style=for-the-badge&logo=arch-linux&labelColor=0d1117" alt="AUR"></a>
   <a href="https://discord.gg/27XRVQsBd9"><img src="https://img.shields.io/discord/1459798744806592568?style=for-the-badge&color=5865F2&labelColor=0d1117&logo=discord&logoColor=white&label=Discord" alt="Discord"></a>
 </p>
 
@@ -39,7 +39,7 @@
 
 </div>
 
-Audion is a desktop, mobile, and TV player for the music you already own. Index your folders once, then get synced lyrics, AutoMix crossfading, custom skins, plugins, and self-hosted streaming — all without an account, tracking, or a permanent internet connection.
+Audic is a desktop, mobile, and TV player for the music you already own. Index your folders once, then get synced lyrics, AutoMix crossfading, custom skins, plugins, and self-hosted streaming — all without an account, tracking, or a permanent internet connection.
 
 ---
 
@@ -53,12 +53,12 @@ Audion is a desktop, mobile, and TV player for the music you already own. Index 
   <tr>
     <td width="50%">
       <a href="promotional/Main_Desktop.png">
-        <img src="promotional/Main_Desktop.png" width="100%" alt="Audion Desktop Library" />
+        <img src="promotional/Main_Desktop.png" width="100%" alt="Audic Desktop Library" />
       </a>
     </td>
     <td width="50%">
       <a href="promotional/Fullscreen_Desktop.png">
-        <img src="promotional/Fullscreen_Desktop.png" width="100%" alt="Audion Desktop Fullscreen" />
+        <img src="promotional/Fullscreen_Desktop.png" width="100%" alt="Audic Desktop Fullscreen" />
       </a>
     </td>
   </tr>
@@ -70,17 +70,17 @@ Audion is a desktop, mobile, and TV player for the music you already own. Index 
   <tr>
     <td width="33%">
       <a href="promotional/Main_Android.png">
-        <img src="promotional/Main_Android.png" width="100%" alt="Audion Android Home" />
+        <img src="promotional/Main_Android.png" width="100%" alt="Audic Android Home" />
       </a>
     </td>
     <td width="33%">
       <a href="promotional/Fullscreen_Android.png">
-        <img src="promotional/Fullscreen_Android.png" width="100%" alt="Audion Android Fullscreen" />
+        <img src="promotional/Fullscreen_Android.png" width="100%" alt="Audic Android Fullscreen" />
       </a>
     </td>
     <td width="33%">
       <a href="promotional/Stats_Android.png">
-        <img src="promotional/Stats_Android.png" width="100%" alt="Audion Android Stats" />
+        <img src="promotional/Stats_Android.png" width="100%" alt="Audic Android Stats" />
       </a>
     </td>
   </tr>
@@ -92,17 +92,17 @@ Audion is a desktop, mobile, and TV player for the music you already own. Index 
   <tr>
     <td width="33%">
       <a href="promotional/Main_TV_Tablet.png">
-        <img src="promotional/Main_TV_Tablet.png" width="100%" alt="Audion Tablet & TV Home" />
+        <img src="promotional/Main_TV_Tablet.png" width="100%" alt="Audic Tablet & TV Home" />
       </a>
     </td>
     <td width="33%">
       <a href="promotional/Library_TV_Tablet.png">
-        <img src="promotional/Library_TV_Tablet.png" width="100%" alt="Audion Tablet & TV Library" />
+        <img src="promotional/Library_TV_Tablet.png" width="100%" alt="Audic Tablet & TV Library" />
       </a>
     </td>
     <td width="33%">
       <a href="promotional/Fullscreen_TV_Tablet.png">
-        <img src="promotional/Fullscreen_TV_Tablet.png" width="100%" alt="Audion Tablet & TV Fullscreen" />
+        <img src="promotional/Fullscreen_TV_Tablet.png" width="100%" alt="Audic Tablet & TV Fullscreen" />
       </a>
     </td>
   </tr>
@@ -183,20 +183,20 @@ Audion is a desktop, mobile, and TV player for the music you already own. Index 
 
 ## ⚡ Download
 
-Get the latest builds from [Releases](https://github.com/dupitydumb/Audion/releases/latest).
+Get the latest builds from [Releases](https://github.com/dupitydumb/Audic/releases/latest).
 
 | Platform | Asset |
 | --- | --- |
-| Windows | `Audion_x64-setup.exe` |
-| macOS | `Audion.dmg` |
-| Linux (AppImage) | `Audion-x86_64.AppImage` |
-| Linux (Flatpak) | `audion_<version>_linux.flatpak` |
-| Arch Linux (AUR, community maintained) | `yay -S audion-bin` |
-| Android | `Audion.apk` (per-ABI builds and universal APK also published) |
+| Windows | `Audic_x64-setup.exe` |
+| macOS | `Audic.dmg` |
+| Linux (AppImage) | `Audic-x86_64.AppImage` |
+| Linux (Flatpak) | `audic_<version>_linux.flatpak` |
+| Arch Linux (AUR, community maintained) | `yay -S audic-bin` |
+| Android | `Audic.apk` (per-ABI builds and universal APK also published) |
 
 ### First Run
 
-1. Launch Audion
+1. Launch Audic
 2. Click **Add Music Folder** and select your music directory
 3. Wait for the scan to complete
 4. Press play
@@ -205,20 +205,20 @@ Get the latest builds from [Releases](https://github.com/dupitydumb/Audion/relea
 
 ```bash
 # Using yay
-yay -S audion-bin
+yay -S audic-bin
 
 # Using paru
-paru -S audion-bin
+paru -S audic-bin
 ```
 
 ### Linux Troubleshooting & Flags
 
-Audion uses GPU hardware acceleration on Linux by default. If you encounter driver crashes, blank windows, or run inside a VM:
+Audic uses GPU hardware acceleration on Linux by default. If you encounter driver crashes, blank windows, or run inside a VM:
 
 ```bash
-AUDION_SAFE_MODE=1 audion            # force software rendering
-AUDION_SOFTWARE_RENDERING=1 audion   # same, explicit flag
-AUDION_DISABLE_SANDBOX=1 audion      # for restricted container environments
+AUDION_SAFE_MODE=1 audic            # force software rendering
+AUDION_SOFTWARE_RENDERING=1 audic   # same, explicit flag
+AUDION_DISABLE_SANDBOX=1 audic      # for restricted container environments
 ```
 
 Virtual machines (VirtualBox, VMware, QEMU) and Flatpak/AppImage sandbox restrictions are detected automatically.
@@ -231,16 +231,16 @@ Install builds only from the official Releases page, and enable "Install unknown
 
 ## 🐳 Self-Hosted Server (Docker)
 
-Audion supports a self-hosted streaming server (`audion-server-docker`) written in Rust with a responsive Svelte frontend, so you can host your library on a home server or VPS and stream to Audion clients from anywhere.
+Audic supports a self-hosted streaming server (`audic-server-docker`) written in Rust with a responsive Svelte frontend, so you can host your library on a home server or VPS and stream to Audic clients from anywhere.
 
-### Running Audion Server
+### Running Audic Server
 
-A preconfigured `docker-compose.yml` is available in the `audion-server-docker` directory:
+A preconfigured `docker-compose.yml` is available in the `audic-server-docker` directory:
 
-1. **Verify configuration** in `audion-server-docker/docker-compose.yml`:
+1. **Verify configuration** in `audic-server-docker/docker-compose.yml`:
    ```yaml
    services:
-     audion-server:
+     audic-server:
        build:
          context: .
          dockerfile: Dockerfile
@@ -257,7 +257,7 @@ A preconfigured `docker-compose.yml` is available in the `audion-server-docker` 
 
 2. **Start the server**:
    ```bash
-   cd audion-server-docker
+   cd audic-server-docker
    docker compose up --build -d
    ```
 
@@ -265,7 +265,7 @@ A preconfigured `docker-compose.yml` is available in the `audion-server-docker` 
 
 ### Connecting the Client
 
-1. Open Audion settings.
+1. Open Audic settings.
 2. Under **Server Connection**, select **Custom Server**.
 3. Enter your server URL (e.g. `http://your-server-ip:8080`) and credentials.
 4. Stream your library, sync it, and control it remotely.
@@ -277,8 +277,8 @@ A preconfigured `docker-compose.yml` is available in the `audion-server-docker` 
 **Requirements:** Node.js 18+, Rust (latest), Tauri CLI
 
 ```bash
-git clone https://github.com/dupitydumb/Audion.git
-cd Audion
+git clone https://github.com/dupitydumb/Audic.git
+cd Audic
 npm install
 npm run tauri dev    # development
 npm run tauri build  # production build
@@ -290,26 +290,26 @@ npm run tauri build  # production build
 
 ## 🤖 Agent Skills
 
-Audion has a companion repo of agent skills for AI coding assistants. Each skill is a `SKILL.md` in the open Agent Skills format, with the steps, skeletons, and permission rules the runtime actually enforces, so an agent does not have to reverse-engineer the source to build something that loads.
+Audic has a companion repo of agent skills for AI coding assistants. Each skill is a `SKILL.md` in the open Agent Skills format, with the steps, skeletons, and permission rules the runtime actually enforces, so an agent does not have to reverse-engineer the source to build something that loads.
 
 ```bash
-npx skills add dupitydumb/Audion-Skills
+npx skills add dupitydumb/Audic-Skills
 ```
 
 | Skill | What it covers |
 | --- | --- |
-| `audion-plugin` | `plugin.json`, lifecycle hooks, permission-gated API, events, providers, UI slots |
-| `audion-skin` | `.audionskin` packages, folder skins, color tokens, custom CSS, canvas effects |
-| `audion-registry` | Publishing to the community marketplace, and what the installer actually downloads |
+| `audic-plugin` | `plugin.json`, lifecycle hooks, permission-gated API, events, providers, UI slots |
+| `audic-skin` | `.audicskin` packages, folder skins, color tokens, custom CSS, canvas effects |
+| `audic-registry` | Publishing to the community marketplace, and what the installer actually downloads |
 
-Install a single skill with `npx skills add dupitydumb/Audion-Skills --skill audion-skin`. Sources and full reference pages: [dupitydumb/Audion-Skills](https://github.com/dupitydumb/Audion-Skills).
+Install a single skill with `npx skills add dupitydumb/Audic-Skills --skill audic-skin`. Sources and full reference pages: [dupitydumb/Audic-Skills](https://github.com/dupitydumb/Audic-Skills).
 
 ---
 
 ## ❓ FAQ
 
 <details>
-<summary><b>Is Audion free?</b></summary>
+<summary><b>Is Audic free?</b></summary>
 <br>
 
 Yes — free and open source under GPLv3. Donations are voluntary.
@@ -328,7 +328,7 @@ No. Playback, lyrics caching, and library management work fully offline. Network
 <summary><b>Where is my music stored?</b></summary>
 <br>
 
-Wherever it already lives. Audion indexes your folders in place and never moves or re-encodes your files.
+Wherever it already lives. Audic indexes your folders in place and never moves or re-encodes your files.
 
 </details>
 
@@ -344,7 +344,7 @@ No telemetry or tracking. Cloud sync and scrobbling are opt-in.
 <summary><b>How do I request a feature or report a bug?</b></summary>
 <br>
 
-Open an [issue](https://github.com/dupitydumb/Audion/issues) or join the [Discord](https://discord.gg/27XRVQsBd9).
+Open an [issue](https://github.com/dupitydumb/Audic/issues) or join the [Discord](https://discord.gg/27XRVQsBd9).
 
 </details>
 
@@ -354,9 +354,9 @@ Open an [issue](https://github.com/dupitydumb/Audion/issues) or join the [Discor
 
 Contributions are welcome — translations, bug reports, plugins, and code.
 
-- [Issues](https://github.com/dupitydumb/Audion/issues) — bugs and feature requests
+- [Issues](https://github.com/dupitydumb/Audic/issues) — bugs and feature requests
 - [PLUGINS.md](./PLUGINS.md) — build plugins
-- [Audion-Skills](https://github.com/dupitydumb/Audion-Skills) — agent skills for building plugins and skins
+- [Audic-Skills](https://github.com/dupitydumb/Audic-Skills) — agent skills for building plugins and skins
 - [developerguide.md](./developerguide.md) — architecture and development setup
 - [Discord](https://discord.gg/27XRVQsBd9) — discuss ideas
 
@@ -365,11 +365,11 @@ Contributions are welcome — translations, bug reports, plugins, and code.
 ## 💙 Support
 
 > [!NOTE]
-> Audion is free and stays free. Support pays for hosting, development time, and code-signing certificates — nothing else.
+> Audic is free and stays free. Support pays for hosting, development time, and code-signing certificates — nothing else.
 >
 > <p>
 >   <a href="https://ko-fi.com/N4N5UMNR1"><img src="https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
->   <a href="https://www.patreon.com/AudionPlayer"><img src="https://img.shields.io/badge/Patreon-Support-F96854?style=for-the-badge&logo=patreon&logoColor=white" alt="Support on Patreon"></a>
+>   <a href="https://www.patreon.com/AudicPlayer"><img src="https://img.shields.io/badge/Patreon-Support-F96854?style=for-the-badge&logo=patreon&logoColor=white" alt="Support on Patreon"></a>
 > </p>
 
 ---
@@ -378,7 +378,7 @@ Contributions are welcome — translations, bug reports, plugins, and code.
 
 Licensed under the **GNU General Public License v3.0 or later** (GPL-3.0-or-later). See [LICENSE](./LICENSE).
 
-Audion is an independent project: it hosts no media and is not affiliated with any streaming service it may integrate with through plugins.
+Audic is an independent project: it hosts no media and is not affiliated with any streaming service it may integrate with through plugins.
 
 > [!TIP]
 > **Star the repo** to get notified about all new releases directly from GitHub.
@@ -386,3 +386,4 @@ Audion is an independent project: it hosts no media and is not affiliated with a
 <p align="center">
   Built with <a href="https://tauri.app">Tauri</a> and <a href="https://svelte.dev">Svelte</a>
 </p>
+

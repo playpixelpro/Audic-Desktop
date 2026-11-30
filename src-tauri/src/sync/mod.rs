@@ -21,7 +21,7 @@ use tauri::Emitter;
 
 /// The sync server URL. Update this to your deployed server URL.
 /// During development, use localhost or a tunnel.
-const DEFAULT_SERVER_URL: &str = "https://api.audionplayer.com";
+const DEFAULT_SERVER_URL: &str = "https://audic-sync-server.dindzstudio.workers.dev";
 
 /// Max retry count before skipping a sync queue entry.
 const MAX_RETRY_COUNT: i32 = 10;

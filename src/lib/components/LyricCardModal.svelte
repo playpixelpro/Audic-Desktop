@@ -610,11 +610,11 @@
       }
     }
 
-    // ── Audion Wordmark (Bottom) ──
+    // ── Audic Wordmark (Bottom) ──
     ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
     ctx.font = `700 22px ${CARD_FONT}`;
     ctx.textAlign = "center";
-    ctx.fillText("AUDION", width / 2, badgeY);
+    ctx.fillText("AUDIC MUSIC", width / 2, badgeY);
   }
 
   function drawVinylCardContent(
@@ -768,7 +768,7 @@
     ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
     ctx.font = `700 22px ${CARD_FONT}`;
     ctx.textAlign = "center";
-    ctx.fillText("AUDION", width / 2, watermarkY);
+    ctx.fillText("AUDIC MUSIC", width / 2, watermarkY);
   }
 
   async function getCanvasBlob(): Promise<Blob | null> {
@@ -812,7 +812,7 @@
       const base64Data = dataUrl.split(",")[1];
       const track = $currentTrack;
       const cleanTitle = (track?.title || "Lyrics").replace(/[\\/:*?"<>|]/g, "_");
-      const cleanArtist = (track?.artist || "Audion").replace(/[\\/:*?"<>|]/g, "_");
+      const cleanArtist = (track?.artist || "Audic").replace(/[\\/:*?"<>|]/g, "_");
       const fileName = `${cleanArtist} - ${cleanTitle} (Lyrics).png`;
 
       try {
@@ -840,13 +840,13 @@
     try {
       const blob = await getCanvasBlob();
       if (!blob) return;
-      const file = new File([blob], "Audion_Lyrics.png", { type: "image/png" });
+      const file = new File([blob], "Audic_Lyrics.png", { type: "image/png" });
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
           title: `${$currentTrack?.title} Lyrics`,
-          text: `Check out these lyrics on Audion`,
+          text: `Check out these lyrics on Audic`,
         });
       } else {
         await copyToClipboard();
@@ -1490,3 +1490,4 @@
     }
   }
 </style>
+

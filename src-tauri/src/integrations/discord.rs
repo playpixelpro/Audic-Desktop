@@ -326,17 +326,17 @@ pub async fn discord_update_presence(
             large_is_audion_logo = true;
         }
 
-        // Unless large image IS audion_logo → show Audion as small image
+        // Unless large image IS audion_logo → show Audic as small image
         if !large_is_audion_logo {
-            assets = assets.small_image("audion_logo").small_text("Audion");
+            assets = assets.small_image("audion_logo").small_text("Audic");
         }
 
         activity = activity.assets(assets);
 
         // Add download button with icon
         activity = activity.buttons(vec![activity::Button::new(
-            "Download Audion ↓",
-            "https://audionplayer.com/download",
+            "Download Audic ↓",
+            "https://github.com/playpixelpro/Audic-Desktop",
         )]);
 
         client

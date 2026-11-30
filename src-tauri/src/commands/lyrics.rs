@@ -148,6 +148,9 @@ fn sanitise_format(format: &str) -> &str {
 const KNOWN_FORMATS: &[&str] = &["lrc", "ttml", "xml", "srt", "json"];
 const KNOWN_SOURCES: &[&str] = &[
     "lrclib",
+    "betterlyrics",
+    "youlyplus",
+    "unison",
     "kugou",
     "qq",
     "netease",

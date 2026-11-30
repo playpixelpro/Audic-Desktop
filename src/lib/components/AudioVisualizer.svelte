@@ -14,8 +14,8 @@
 
   // Cached accent color from CSS var
   let accentColor = '#1DB954';
-  let freqBuf: Uint8Array | null = null;
-  let timeBuf: Uint8Array | null = null;
+  let freqBuf: Uint8Array<ArrayBuffer> | null = null;
+  let timeBuf: Uint8Array<ArrayBuffer> | null = null;
 
   function normalizeColor(color: string): string {
     if (!color) return '#1DB954';

@@ -71,7 +71,7 @@
   import SkinStudioModal from "$lib/components/settings/SkinStudioModal.svelte";
   import { initSync, destroySync } from "$lib/stores/sync";
   import { initSubsonic } from "$lib/stores/subsonic";
-  import { browser } from "$app/environment";
+  import { browser } from "$app/env";
   import { onNavigate } from "$app/navigation";
   import { setupI18n } from "$lib/i18n";
   import { _, isLoading, locale } from "svelte-i18n";

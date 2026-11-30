@@ -1,5 +1,7 @@
-// Audion - Local Spotify-style Music Player
+// Audic Desktop Music Player
 // Main library entry point
+
+#![allow(dead_code)]
 
 mod commands;
 mod db;
@@ -646,7 +648,7 @@ pub fn run() {
     init_logging(&log_dir);
     init_panic_hook();
 
-    tracing::info!("Audion starting up");
+    tracing::info!("Audic starting up");
 
     // Linux-specific runtime environment setup before GTK/WebKit/Mesa initializes
     #[cfg(all(desktop, target_os = "linux"))]
@@ -758,7 +760,7 @@ pub fn run() {
                 }
             }
 
-            // "Play with Audion" right click context menu entry - idempotent
+            // "Play with Audic" right click context menu entry - idempotent
             #[cfg(desktop)]
             {
                 integrations::context_menu::register_context_menu(ASSOCIATED_AUDIO_EXTENSIONS);
@@ -1052,7 +1054,7 @@ pub fn run() {
             // =============================================================================
             // FILE ASSOCIATION + CLI PLAYBACK FLAGS - COLD START (windows/linux)
             // =============================================================================
-            // double clicking an associated file (or "Open with Audion") launches the
+            // double clicking an associated file (or "Open with Audic") launches the
             // process with the file path as a plain CLI argument on these platforms
             // deep-link plugin only recognizes registered URL schemes, not bare paths
             // if second instance was launched instead, this is handled by the
@@ -1269,7 +1271,7 @@ pub fn run() {
 
                 let tray = TrayIconBuilder::new()
                     .icon(icon_img)
-                    .tooltip("Audion")
+                    .tooltip("Audic Desktop Music Player")
                     .menu(&menu)
                     .on_menu_event(|app, event| {
                         match event.id.as_ref() {

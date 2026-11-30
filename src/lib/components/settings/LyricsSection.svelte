@@ -30,7 +30,11 @@
     user: 'Local .lrc files imported or added manually',
     embedded: 'Lyrics embedded in audio file metadata tags',
     applejson: 'Syllable-synced lyrics (requires API key)',
+    betterlyrics: 'Word-by-word synced TTML lyrics via BetterLyrics',
+    youlyplus: 'Multi-mirror synced lyrics via YouLyPlus / LyricsPlus',
     lrclib: 'Community synchronized and plain LRC lyrics',
+    unison: 'Synchronized LRC and TTML lyrics via Unison',
+    kugou: 'Synchronized LRC lyrics via KuGou',
     genius: 'Plain text lyrics and annotations from Genius',
   };
 

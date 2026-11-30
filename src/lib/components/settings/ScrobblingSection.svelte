@@ -154,7 +154,7 @@
           {#if !$appSettings.lastFmConnected}
             <span class="setting-title" style="font-size: 0.85rem;">{$_('settings.lastFmAuth', { default: 'Account Connection' })}</span>
             <span class="setting-description" style="margin-bottom: 10px;">
-              {$_('settings.lastFmAuthHelp', { default: 'Authorize Audion in your web browser. When approved, you will be redirected back automatically.' })}
+              {$_('settings.lastFmAuthHelp', { default: 'Authorize the Last.fm connection in your web browser. When approved, you will be redirected back automatically.' })}
             </span>
             <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-sm, 8px); align-items: center; margin-top: 8px;">
               <button class="btn-primary-compact" on:click={handleConnectLastfm} disabled={lastfmIsConnecting}>
