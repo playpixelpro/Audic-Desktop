@@ -754,7 +754,7 @@ pub fn run() {
                 use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
                 use windows::core::HSTRING;
                 if let Err(e) = unsafe {
-                    SetCurrentProcessExplicitAppUserModelID(&HSTRING::from("com.audionplayer.audion"))
+                    SetCurrentProcessExplicitAppUserModelID(&HSTRING::from("com.playpixelpro.audic"))
                 } {
                     tracing::warn!("[App] SetCurrentProcessExplicitAppUserModelID failed: {:?}", e);
                 }
