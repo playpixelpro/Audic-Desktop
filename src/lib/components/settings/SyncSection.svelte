@@ -9,9 +9,6 @@
   export let open: boolean = false;
   const dispatch = createEventDispatcher();
 
-  $: libraryProgress = Math.min(($trackCount / 100) * 100, 100);
-  $: playlistProgress = Math.min(($playlists.length / 3) * 100, 100);
-
   function formatTime(ms: number): string {
     if (!ms || ms === 0) return "0s";
     const seconds = Math.floor(ms / 1000);
@@ -97,24 +94,18 @@
     >{$isSyncing ? $_('settings.syncing') : $_('settings.syncNow')}</button>
 
     <div class="divider"></div>
-    <div class="tier-limits" role="group" aria-label={$_('settings.usageLimits', { default: 'Usage Limits' })}>
+    <div class="tier-limits" role="group" aria-label={$_('settings.librarySummary', { default: 'Synced Library' })}>
       <div class="tier-limit-item">
         <div class="limit-header">
-          <span id="limit-label-music" class="setting-title" style="font-size: 11px; opacity: 0.8">{$_('common.tracks')}</span>
-          <span class="setting-title" style="font-size: 11px; opacity: 0.8">{$trackCount} / 100</span>
-        </div>
-        <div class="limit-bar-thick-wrap" role="progressbar" aria-valuenow={$trackCount} aria-valuemin="0" aria-valuemax="100" aria-labelledby="limit-label-music">
-          <div class="limit-bar-thick" style="width: {libraryProgress}%"></div>
+          <span class="setting-title" style="font-size: 12px; opacity: 0.85">{$_('common.tracks')}</span>
+          <span class="setting-title" style="font-size: 12px; font-weight: 600">{$trackCount.toLocaleString()}</span>
         </div>
       </div>
 
       <div class="tier-limit-item">
         <div class="limit-header">
-          <span id="limit-label-playlists" class="setting-title" style="font-size: 11px; opacity: 0.8">{$_('sidebar.playlists')}</span>
-          <span class="setting-title" style="font-size: 11px; opacity: 0.8">{$playlists.length} / 3</span>
-        </div>
-        <div class="limit-bar-thick-wrap" role="progressbar" aria-valuenow={$playlists.length} aria-valuemin="0" aria-valuemax="3" aria-labelledby="limit-label-playlists">
-          <div class="limit-bar-thick" style="width: {playlistProgress}%"></div>
+          <span class="setting-title" style="font-size: 12px; opacity: 0.85">{$_('sidebar.playlists')}</span>
+          <span class="setting-title" style="font-size: 12px; font-weight: 600">{$playlists.length.toLocaleString()}</span>
         </div>
       </div>
     </div>

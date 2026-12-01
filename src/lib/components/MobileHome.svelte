@@ -50,6 +50,7 @@
     import { _, locale } from "svelte-i18n";
     import EmptyState from "./EmptyState.svelte";
     import Icon from "$lib/components/Icon.svelte";
+    import { getRecommendedLibraryTracks } from "$lib/services/brainRecommendations";
 
     $: currentMonthName = new Intl.DateTimeFormat($locale || 'en', { month: 'long' }).format(new Date());
 
@@ -126,6 +127,26 @@
 
     function handlePlayRecentlyPlayed(index: number) {
         playTracks($recentlyPlayed, index);
+    }
+
+    // Recommended songs (Audic Brain on-device scoring)
+    let recRefreshSeed = 0;
+
+    $: recommendedTracks = getRecommendedLibraryTracks({
+        libraryTracks: $tracks,
+        topTracks: $topTracks,
+        likedTracks,
+        recentlyPlayed: $recentlyPlayed,
+        limit: 15,
+        shuffleSeed: recRefreshSeed,
+    });
+
+    function handlePlayRecommended(index: number) {
+        playTracks(recommendedTracks, index);
+    }
+
+    function refreshRecommendations() {
+        recRefreshSeed = recRefreshSeed === 0 ? Date.now() : recRefreshSeed + 1;
     }
 
     function handlePlayTopTrack(index: number) {
@@ -496,6 +517,66 @@
             </div>
         </button>
     </div>
+
+    <!-- Recommended for You (On-Device Library Recommendations) -->
+    {#if recommendedTracks.length > 0}
+        <section class="carousel-section wide-cards">
+            <div class="section-header-row">
+                <h2 class="section-title">{$_('home.recommendedForYou', { default: 'Recommended for You' })}</h2>
+                <button
+                    class="section-refresh-btn"
+                    on:click={refreshRecommendations}
+                    title={$_('home.refreshRecommendations', { default: 'Refresh' })}
+                    aria-label={$_('home.refreshRecommendations', { default: 'Refresh' })}
+                >
+                    <Icon name="refresh" size={16} />
+                </button>
+            </div>
+            <div class="carousel-container">
+                {#each recommendedTracks as track, i (track.id)}
+                    <div
+                        class="wide-card"
+                        role="button"
+                        tabindex="0"
+                        aria-label={track.title || "Unknown"}
+                        on:click={(e) =>
+                            handleContainerClick(e, () =>
+                                handlePlayRecommended(i),
+                            )}
+                        on:keydown={(e) =>
+                            handleKeydown(e, () => handlePlayRecommended(i))}
+                    >
+                        <div class="wide-card-art">
+                            {#if getTrackArt(track)}
+                                <img
+                                    src={getTrackArt(track)}
+                                    alt={track.title}
+                                />
+                            {:else}
+                                <div class="art-placeholder-sm">
+                                    <Icon name="music" size={20} />
+                                </div>
+                            {/if}
+                        </div>
+                        <div class="wide-card-info">
+                            <span class="card-title truncate-text"
+                                >{track.title || "Unknown"}</span
+                            >
+                            <span class="card-subtitle truncate-text">
+                                <ArtistLinks
+                                    artist={track.artist}
+                                    artists={track.artists}
+                                    compact
+                                    tapMenu
+                                    on:select={(e) => goToArtistDetail(e.detail)}
+                                />
+                            </span>
+                        </div>
+                    </div>
+                {/each}
+            </div>
+        </section>
+    {/if}
 
     <!-- Jump Back In (Recently Played - Wide Cards) -->
     {#if $recentlyPlayed.length > 0}
@@ -1752,6 +1833,36 @@
 
     :global(html.layout-tv) .wide-card {
         width: 280px;
+    }
+
+    .section-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-right: 16px;
+        margin-bottom: 12px;
+    }
+
+    .section-header-row .section-title {
+        margin-bottom: 0;
+    }
+
+    .section-refresh-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--border-color);
+        background: var(--bg-elevated);
+        color: var(--text-secondary);
+        cursor: pointer;
+    }
+
+    .section-refresh-btn:active {
+        color: var(--text-primary);
+        border-color: var(--accent-primary);
     }
 
     :global(html.layout-tv) .chart-card {

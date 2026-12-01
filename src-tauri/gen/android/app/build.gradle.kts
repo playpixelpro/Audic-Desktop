@@ -131,7 +131,7 @@ val copyLibCppShared by tasks.registering {
         )
         val jniLibsDir = file("src/main/jniLibs")
         val activeAbis = abiToTriple.filterKeys { abi ->
-            File(jniLibsDir, "$abi/libaudion_lib.so").exists()
+            File(jniLibsDir, "$abi/libaudic_lib.so").exists()
         }
         if (activeAbis.isEmpty()) return@doLast
 

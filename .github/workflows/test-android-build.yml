@@ -226,14 +226,14 @@ jobs:
             echo "::error::libc++_shared.so missing from APK"
             exit 1
           }
-          grep -q "^lib/${ABI}/libaudion_lib.so$" "$LIST" || {
-            echo "::error::libaudion_lib.so missing from APK"
+          grep -q "^lib/${ABI}/libaudic_lib.so$" "$LIST" || {
+            echo "::error::libaudic_lib.so missing from APK"
             exit 1
           }
 
-          # Extract libaudion_lib.so and verify every Kotlin external fun has a matching JNI export
-          TMP_SO="$RUNNER_TEMP/libaudion_lib.so"
-          unzip -p "$APK" "lib/${ABI}/libaudion_lib.so" > "$TMP_SO"
+          # Extract libaudic_lib.so and verify every Kotlin external fun has a matching JNI export
+          TMP_SO="$RUNNER_TEMP/libaudic_lib.so"
+          unzip -p "$APK" "lib/${ABI}/libaudic_lib.so" > "$TMP_SO"
           LLVM_NM="${NDK_DIR}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
           SYMBOLS="$RUNNER_TEMP/jni-symbols.txt"
           "$LLVM_NM" -D --defined-only "$TMP_SO" > "$SYMBOLS"
@@ -259,11 +259,11 @@ jobs:
           )
           for sym in "${REQUIRED_JNI[@]}"; do
             if ! grep -qw "$sym" "$SYMBOLS"; then
-              echo "::error::Missing JNI export in libaudion_lib.so: $sym"
+              echo "::error::Missing JNI export in libaudic_lib.so: $sym"
               exit 1
             fi
           done
-          echo "All ${#REQUIRED_JNI[@]} JNI exports verified in libaudion_lib.so!"
+          echo "All ${#REQUIRED_JNI[@]} JNI exports verified in libaudic_lib.so!"
 
           # Verify manifest package ID and APK signature
           BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"

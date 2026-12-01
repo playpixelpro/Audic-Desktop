@@ -22,7 +22,7 @@ object AudionLibraryBridge {
     const val ROOT_ID = "root"
 
     // native exports, defined in src-tauri/src/android_auto/jni_bridge.rs
-    // the audion_lib .so is loaded in AudionApplication.onCreate before any
+    // the audic_lib .so is loaded in AudionApplication.onCreate before any
     // component (activity or service) can reach these
     @JvmStatic private external fun getChildrenNative(nodeId: String): String
     @JvmStatic private external fun getItemNative(nodeId: String): String
@@ -104,7 +104,7 @@ object AudionLibraryBridge {
         try {
             initDatabaseNative(context.dataDir.absolutePath)
         } catch (e: UnsatisfiedLinkError) {
-            // audion_lib failed to load =>
+            // audic_lib failed to load =>
             // MainActivity's own startup will surface the real error
         }
     }

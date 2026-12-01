@@ -96,18 +96,21 @@ function setSkippedVersion(version: string): void {
  * if an update is found and it isn't the version the user previously
  * skipped, otaState moves to available so the popup can show
  */
-export async function checkForOtaUpdate(): Promise<void> {
-    if (!isOtaEnabled() || !supportsOta()) return;
+export async function checkForOtaUpdate(manual = false): Promise<'available' | 'up-to-date' | 'unsupported' | 'error'> {
+    if (!supportsOta()) return 'unsupported';
+    if (!manual && !isOtaEnabled()) return 'unsupported';
 
-    // already have a handle from this session (e.g. re-entrant call) => no-op
-    if (activeUpdate) return;
+    // already have a handle from this session (e.g. re-entrant call)
+    if (activeUpdate) return 'available';
 
     try {
         const update = await check();
-        if (!update) return;
+        if (!update) return 'up-to-date';
 
-        const skipped = getSkippedVersion();
-        if (skipped && skipped === update.version) return;
+        if (!manual) {
+            const skipped = getSkippedVersion();
+            if (skipped && skipped === update.version) return 'up-to-date';
+        }
 
         activeUpdate = update;
         const notes: PendingUpdateNotes = {
@@ -116,8 +119,10 @@ export async function checkForOtaUpdate(): Promise<void> {
             date: update.date ?? null,
         };
         otaState.set({ phase: 'available', notes, progress: 0, installOnClose: false });
+        return 'available';
     } catch (e) {
         console.error('OTA update check failed:', e);
+        return 'error';
     }
 }
 

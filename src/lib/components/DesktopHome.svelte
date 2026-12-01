@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { formatDuration, type Track, type Album, type Playlist, getPlaylistTracks, getTracksByAlbum } from "$lib/api/tauri";
+    import { formatDuration, type Track, type Album, type Playlist, getPlaylistTracks, getTracksByAlbum, getLikedTracks } from "$lib/api/tauri";
     import ArtistLinks from "$lib/components/ArtistLinks.svelte";
     import {
         playTracks,
@@ -12,11 +12,14 @@
     } from "$lib/stores/player";
     import { contextMenu } from "$lib/stores/ui";
     import {
+        tracks as libraryTracks,
         albums as libraryAlbums,
         playlists as libraryPlaylists,
         getAlbumCoverFromTracks,
         getTrackAlbumCover,
     } from "$lib/stores/library";
+    import { likedTrackIds } from "$lib/stores/liked";
+    import { getRecommendedLibraryTracks } from "$lib/services/brainRecommendations";
     import {
         topTracks,
         topAlbums,
@@ -93,6 +96,39 @@
             : $libraryAlbums.slice(0, 6);
 
     $: topTrackList = $topTracks.map((t) => t.track);
+
+    // Recommended songs (Audic Brain on-device scoring)
+    let likedTracks: Track[] = [];
+    let recRefreshSeed = 0;
+
+    $: if ($likedTrackIds) {
+        loadLikedForRecommendations();
+    }
+
+    async function loadLikedForRecommendations() {
+        try {
+            likedTracks = await getLikedTracks();
+        } catch (err) {
+            console.error("[Home] Failed to load liked tracks for recommendations:", err);
+        }
+    }
+
+    $: recommendedTracks = getRecommendedLibraryTracks({
+        libraryTracks: $libraryTracks,
+        topTracks: $topTracks,
+        likedTracks,
+        recentlyPlayed: $recentlyPlayed,
+        limit: 15,
+        shuffleSeed: recRefreshSeed,
+    });
+
+    function refreshRecommendations() {
+        recRefreshSeed = recRefreshSeed === 0 ? Date.now() : recRefreshSeed + 1;
+    }
+
+    function playRecommendedTrack(_track: Track, index: number) {
+        playTracks(recommendedTracks, index);
+    }
 
     // Pinned Items
     $: pinnedAlbums = $pinnedItems.albums
@@ -384,6 +420,80 @@
                         {albumContextMenu}
                     />
                 {/if}
+            {:else if section.id === 'recommended'}
+                <!-- Recommended for You (On-Device Library Recommendations) -->
+                {#if recommendedTracks.length > 0}
+                    <section class="home-section">
+                        <div class="section-header">
+                            <h2 class="section-title">{$_('home.recommendedForYou', { default: 'Recommended for You' })}</h2>
+                            <button
+                                class="section-refresh-btn"
+                                on:click={refreshRecommendations}
+                                title={$_('home.refreshRecommendations', { default: 'Refresh' })}
+                                aria-label={$_('home.refreshRecommendations', { default: 'Refresh' })}
+                            >
+                                <Icon name="refresh" size={16} />
+                            </button>
+                        </div>
+                        <div class="carousel-row">
+                            {#each recommendedTracks as track, i (track.id)}
+                                {@const isNowPlaying =
+                                    playingTrackId === track.id && playing}
+                                {@const isPaused = pausedTrackId === track.id}
+                                <div
+                                    class="carousel-card-wrapper"
+                                    role="listitem"
+                                    on:contextmenu={(e) =>
+                                        trackContextMenu(
+                                            track,
+                                            i,
+                                            recommendedTracks,
+                                            e,
+                                        )}
+                                >
+                                    <MediaCard
+                                        {isNowPlaying}
+                                        {isPaused}
+                                        playTooltip={$_('common.play')}
+                                        resumeTooltip={$_('common.resume')}
+                                        pauseTooltip={$_('common.pause')}
+                                        primaryText={track.title || $_('common.unknown')}
+                                        ariaLabel={track.title || $_('common.unknown')}
+                                        on:play={() => playRecommendedTrack(track, i)}
+                                        on:pause={togglePlay}
+                                    >
+                                        <svelte:fragment slot="secondary" let:isActive>
+                                            <ArtistLinks
+                                                artist={track.artist || $_('common.unknown')}
+                                                artists={track.artists}
+                                                chipClass="text-inner secondary-link"
+                                                marquee
+                                                marqueeTrigger="external"
+                                                marqueeActive={isActive}
+                                                resetKey={track.id}
+                                                on:select={(e) => goToArtistDetail(e.detail)}
+                                            />
+                                        </svelte:fragment>
+                                        <svelte:fragment slot="cover">
+                                            {#if getTrackAlbumCover(track.id)}
+                                                <img
+                                                    src={getTrackAlbumCover(track.id)}
+                                                    alt={track.title}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                />
+                                            {:else}
+                                                <div class="cover-placeholder">
+                                                    <Icon name="music" size={24} />
+                                                </div>
+                                            {/if}
+                                        </svelte:fragment>
+                                    </MediaCard>
+                                </div>
+                            {/each}
+                        </div>
+                    </section>
+                {/if}
             {:else if section.id === 'recent'}
                 <!-- Recently Played -->
                 {#if $recentlyPlayed.length > 0}
@@ -654,6 +764,38 @@
     /* Section */
     .home-section {
         margin-bottom: 32px;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .section-header .section-title {
+        margin: 0;
+    }
+
+    .section-refresh-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .section-refresh-btn:hover {
+        color: var(--text-primary);
+        border-color: var(--accent-primary);
+        background: rgba(255, 255, 255, 0.12);
     }
 
     .section-title {

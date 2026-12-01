@@ -15,14 +15,14 @@ class AudionApplication : Application() {
             // auto can start MediaNotificationService directly without ever
             // launching an activity, and the jni bridge needs the lib loaded
             // by the time that service's first native call happens
-            System.loadLibrary("audion_lib")
+            System.loadLibrary("audic_lib")
             // cold-starts the database so browsing works even on that same
             // direct-start path, before tauri's own setup hook ever runs
             AudionLibraryBridge.initDatabase(this)
             // see initAudioContext's doc comment
             AudionLibraryBridge.initAudioContext(applicationContext)
         } catch (e: Exception) {
-            // if this fails the app is broken regardless (audion_lib is the
+            // if this fails the app is broken regardless (audic_lib is the
             // whole rust core, not just the auto bridge) . MainActivity's own
             // startup will surface the real error, this is just a safety net
             // so android auto's first browse call doesn't crash the process

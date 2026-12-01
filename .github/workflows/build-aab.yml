@@ -140,8 +140,8 @@ jobs:
           unzip -Z1 "$AAB" > "$LIST"
 
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-            grep -q "lib/${abi}/libaudion_lib.so$" "$LIST" || {
-              echo "::error::libaudion_lib.so missing for ${abi} inside AAB"
+            grep -q "lib/${abi}/libaudic_lib.so$" "$LIST" || {
+              echo "::error::libaudic_lib.so missing for ${abi} inside AAB"
               exit 1
             }
             grep -q "lib/${abi}/libc++_shared.so$" "$LIST" || {
@@ -149,7 +149,7 @@ jobs:
               exit 1
             }
           done
-          echo "Verified all 4 ABIs (libaudion_lib.so + libc++_shared.so) in AAB!"
+          echo "Verified all 4 ABIs (libaudic_lib.so + libc++_shared.so) in AAB!"
 
           jarsigner -verify -verbose -certs "$AAB" > /dev/null
           echo "AAB signature verified with jarsigner!"

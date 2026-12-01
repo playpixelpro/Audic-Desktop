@@ -1,7 +1,8 @@
 <script lang="ts">
   import { _ } from "svelte-i18n";
-  import { supportsOta, otaState, otaEnabled, setOtaEnabled, startOtaDownload, installOtaNow, deferOtaInstallToClose, skipOtaVersion, type PendingUpdateNotes } from "$lib/stores/otaUpdate";
+  import { supportsOta, otaState, otaEnabled, setOtaEnabled, checkForOtaUpdate, startOtaDownload, installOtaNow, deferOtaInstallToClose, skipOtaVersion, type PendingUpdateNotes } from "$lib/stores/otaUpdate";
   import { updates } from "$lib/stores/updates";
+  import { get } from "svelte/store";
   import UpdatePopup from "../UpdatePopup.svelte";
   import { slide } from "svelte/transition";
   import { createEventDispatcher } from "svelte";
@@ -14,6 +15,49 @@
   let showUpdatePopup = false;
   let updatePopupMode: "github" | "ota" = "github";
   let updatePopupRelease: any = null;
+
+  let checkingUpdates = false;
+  let updateCheckMessage = "";
+  let updateCheckIsError = false;
+
+  async function handleCheckForUpdates() {
+    if (checkingUpdates) return;
+    checkingUpdates = true;
+    updateCheckMessage = "";
+    updateCheckIsError = false;
+
+    try {
+      if (supportsOta()) {
+        const otaResult = await checkForOtaUpdate(true);
+        if (otaResult === "available") {
+          const currentOta = get(otaState);
+          updatePopupRelease = otaNotesToRelease(currentOta.notes);
+          updatePopupMode = "ota";
+          showUpdatePopup = true;
+          return;
+        }
+      }
+
+      await updates.checkUpdate();
+      const gh = get(updates);
+      if (gh.error) {
+        updateCheckIsError = true;
+        updateCheckMessage = $_('settings.updateCheckFailed', { default: 'Could not check for updates. Please try again later.' });
+      } else if (gh.hasUpdate && gh.latestRelease) {
+        updatePopupRelease = gh.latestRelease;
+        updatePopupMode = "github";
+        showUpdatePopup = true;
+      } else {
+        updateCheckMessage = $_('settings.upToDate', { values: { version: __APP_VERSION__ }, default: `You're up to date (v${__APP_VERSION__})` });
+      }
+    } catch (error) {
+      updateCheckIsError = true;
+      updateCheckMessage = $_('settings.updateCheckFailed', { default: 'Could not check for updates. Please try again later.' });
+      console.error("Manual update check failed:", error);
+    } finally {
+      checkingUpdates = false;
+    }
+  }
 
   let exportingLogs = false;
   let logExportMessage = "";
@@ -126,6 +170,24 @@
             }}
             style="margin-top: var(--spacing-sm)"
           >{$_('settings.updateAvailable', { default: 'Update available' })}</button>
+        {/if}
+
+        <div class="divider"></div>
+
+        <div class="toggle-container" id="setting-check-updates">
+          <div class="toggle-info">
+            <span class="setting-title">{$_('settings.checkForUpdates', { default: 'Check for updates' })}</span>
+            <span class="setting-description">{$_('settings.checkForUpdatesDesc', { default: 'Check GitHub for the latest version of Audic' })}</span>
+          </div>
+          <button class="btn-outline-compact" on:click={handleCheckForUpdates} disabled={checkingUpdates}>
+            <Icon name="refresh" size={13} />
+            <span>{checkingUpdates ? $_('settings.checkingUpdates', { default: 'Checking...' }) : $_('settings.checkForUpdatesAction', { default: 'Check Now' })}</span>
+          </button>
+        </div>
+        {#if updateCheckMessage}
+          <span class="setting-description" style="color: {updateCheckIsError ? 'var(--error-color)' : 'var(--accent-primary)'}; margin-top: 6px; display: block;">
+            {updateCheckMessage}
+          </span>
         {/if}
 
         <div class="divider"></div>
