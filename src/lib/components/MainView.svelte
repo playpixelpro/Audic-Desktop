@@ -35,6 +35,7 @@
     import LikedSongs from "./LikedSongs.svelte";
 
     import TrackList from "./track-list/TrackList.svelte";
+    import TrackGrid from "./track-list/TrackGrid.svelte";
     import AlbumGrid from "./AlbumGrid.svelte";
     import AlbumDetail from "./AlbumDetail.svelte";
     import ArtistGrid from "./ArtistGrid.svelte";
@@ -173,6 +174,20 @@
         }
     })();
     let dropTargetPlaylist: ViewState | null = null;
+
+    const TRACKS_VIEW_MODE_KEY = "audion_tracks_view_mode";
+    let tracksViewMode: "list" | "grid" =
+        typeof window !== "undefined" &&
+        window.localStorage?.getItem(TRACKS_VIEW_MODE_KEY) === "grid"
+            ? "grid"
+            : "list";
+
+    function setTracksViewMode(mode: "list" | "grid") {
+        tracksViewMode = mode;
+        try {
+            window.localStorage?.setItem(TRACKS_VIEW_MODE_KEY, mode);
+        } catch {}
+    }
 
     let sectionLabels: Record<SectionKey, string>;
     $: sectionLabels = {
@@ -994,22 +1009,52 @@
                     </div>
                 {:else if $currentView.type === "tracks"}
                     <div class="view-container">
-                        <header class="view-header">
-                            <h1>
-                                {$_("sidebar.allTracks")}
-                            </h1>
-                            {#if $isScanning}
-                                <div class="scan-status">
-                                    {$_("main.scanningTracksFound", { values: { count: $tracks.length } })}
-                                </div>
-                            {/if}
+                        <header class="view-header tracks-view-header">
+                            <div class="tracks-header-left">
+                                <h1>
+                                    {$_("sidebar.allTracks")}
+                                </h1>
+                                {#if $isScanning}
+                                    <div class="scan-status">
+                                        {$_("main.scanningTracksFound", { values: { count: $tracks.length } })}
+                                    </div>
+                                {/if}
+                            </div>
+                            <div class="view-mode-toggle" role="group" aria-label="View layout">
+                                <button
+                                    type="button"
+                                    class="view-mode-btn"
+                                    class:active={tracksViewMode === "list"}
+                                    on:click={() => setTracksViewMode("list")}
+                                    title="List view"
+                                    aria-label="List view"
+                                    aria-pressed={tracksViewMode === "list"}
+                                >
+                                    <Icon name="list" size={16} />
+                                </button>
+                                <button
+                                    type="button"
+                                    class="view-mode-btn"
+                                    class:active={tracksViewMode === "grid"}
+                                    on:click={() => setTracksViewMode("grid")}
+                                    title="Grid view"
+                                    aria-label="Grid view"
+                                    aria-pressed={tracksViewMode === "grid"}
+                                >
+                                    <Icon name="grid" size={16} />
+                                </button>
+                            </div>
                         </header>
                         <div class="view-content">
-                            <TrackList
-                                tracks={$tracks}
-                                showAlbum={true}
-                                scrollKey="tracks"
-                            />
+                            {#if tracksViewMode === "grid"}
+                                <TrackGrid tracks={$tracks} />
+                            {:else}
+                                <TrackList
+                                    tracks={$tracks}
+                                    showAlbum={true}
+                                    scrollKey="tracks"
+                                />
+                            {/if}
                         </div>
                     </div>
                 {:else if $currentView.type === "tracks-multiselect" && $currentView.id}
@@ -1290,6 +1335,55 @@
         font-size: 2rem;
         font-weight: var(--font-weight-bold);
         margin: 0;
+    }
+
+    .tracks-view-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-md);
+    }
+
+    .tracks-header-left {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .view-mode-toggle {
+        display: inline-flex;
+        align-items: center;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-full);
+        padding: 3px;
+        gap: 2px;
+        flex-shrink: 0;
+    }
+
+    .view-mode-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 28px;
+        border: none;
+        border-radius: var(--radius-full);
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition:
+            background var(--transition-fast),
+            color var(--transition-fast);
+    }
+
+    .view-mode-btn:hover {
+        color: var(--text-primary);
+    }
+
+    .view-mode-btn.active {
+        background: var(--accent-primary);
+        color: var(--text-on-accent, #000);
     }
 
     .view-content {

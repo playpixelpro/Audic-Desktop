@@ -90,6 +90,7 @@
     "about": "About",
     "readOnWikipedia": "Read on Wikipedia",
     "dataFromMusicBrainz": "Data from MusicBrainz",
+    "dataFromYouTubeMusic": "Data from YouTube Music",
     "noInfoFound": "No info found for this artist on MusicBrainz.",
     "relatedArtists": "Related Artists",
     "lookingUpRelated": "Looking up related artists…",
@@ -935,6 +936,7 @@
   },
   "discover": {
     "albumsAndSinglesOnly": "Albums & Singles only",
+    "about": "About",
     "biography": "Biography",
     "details": "Details",
     "discography": "Discography",
@@ -973,7 +975,15 @@
     "streamingVia": "Streaming via",
     "noStreamProvider": "No stream provider active",
     "tryDifferentKeyword": "Try a different spelling or keyword",
-    "showAllCount": "Show all ({count})"
+    "showAllCount": "Show all ({count})",
+    "ytChartsSubtitle": "YouTube Music Charts",
+    "country": "Country",
+    "top100Global": "Top 100 Songs",
+    "trendingNow": "Trending",
+    "loadingCharts": "Loading YouTube Music charts…",
+    "chartsFailedTitle": "Could not load YouTube Music charts",
+    "retry": "Retry",
+    "refresh": "Refresh"
   },
   "emptyState": {
     "title": "Nothing here yet"

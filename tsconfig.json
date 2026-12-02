@@ -1,5 +1,7 @@
 {
   "extends": "$app/tsconfig",
+  "include": ["src", "vite.config.js"],
+  "exclude": ["build", "plugin-examples", "src-tauri", "sync-server", "node_modules"],
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,

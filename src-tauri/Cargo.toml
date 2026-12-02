@@ -1,6 +1,6 @@
 [package]
 name = "audic"
-version = "2.1.0"
+version = "2.1.2"
 description = "A local Spotify-style music player"
 authors = ["PlayPixelPro"]
 edition = "2024"

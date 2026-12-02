@@ -29,6 +29,16 @@
         addExternalTrackToLibrary,
     } from "$lib/stores/library";
     import { isMobile, registerBackHandler } from "$lib/stores/mobile";
+    import {
+        fetchYouTubeMusicChart,
+        DEFAULT_CHART_COUNTRY,
+        YOUTUBE_CHART_COUNTRIES,
+        type YouTubeChartKind,
+    } from "$lib/services/youtube-charts";
+    import {
+        fetchYouTubeArtist,
+        fetchYouTubeAlbum,
+    } from "$lib/services/youtube-metadata";
     import MediaCard from "./MediaCard.svelte";
     import Icon from "$lib/components/Icon.svelte";
 
@@ -47,6 +57,15 @@
     let artistResults: MetadataArtistItem[] = [];
     let searchState: SearchState = "idle";
     let errorMsg = "";
+
+    // Default YouTube Music Charts (shown before user searches)
+    let activeChartKind: YouTubeChartKind = "top100";
+    let selectedChartCountry = DEFAULT_CHART_COUNTRY;
+    let chartTracks: MetadataTrackItem[] = [];
+    let chartTitle = "";
+    let chartLoading = false;
+    let chartError = "";
+    let chartRequestId = 0;
 
     // Navigation Stack for in-Discover browsing: Song > Album > Artist
     interface NavSearch {
@@ -229,7 +248,106 @@
 
     function debounceSearch() {
         if (searchTimer) clearTimeout(searchTimer);
+        if (!searchInput.trim()) {
+            resetToCharts();
+            return;
+        }
         searchTimer = setTimeout(() => executeSearch(), 450);
+    }
+
+    function resetToCharts() {
+        lastQuery = "";
+        trackResults = [];
+        albumResults = [];
+        artistResults = [];
+        searchState = "idle";
+        errorMsg = "";
+        navStack = [{ type: "search", title: "Search" }];
+        if (chartTracks.length === 0 && !chartLoading) {
+            loadCharts(activeChartKind);
+        }
+    }
+
+    async function loadCharts(
+        kind: YouTubeChartKind = activeChartKind,
+        countryCode: string = selectedChartCountry,
+        forceRefresh = false,
+    ) {
+        const changedSelection =
+            kind !== activeChartKind || countryCode !== selectedChartCountry;
+        activeChartKind = kind;
+        selectedChartCountry = countryCode;
+        const reqId = ++chartRequestId;
+        chartLoading = true;
+        chartError = "";
+        if (changedSelection || forceRefresh) {
+            chartTracks = [];
+            chartTitle = "";
+        }
+        try {
+            const res = await fetchYouTubeMusicChart(
+                kind,
+                countryCode,
+                forceRefresh,
+            );
+            if (reqId !== chartRequestId) return;
+            chartTracks = res.tracks;
+            chartTitle = res.title;
+        } catch (e) {
+            if (reqId !== chartRequestId) return;
+            console.error("[Discover] Failed to load YouTube Music charts:", e);
+            chartError = e instanceof Error ? e.message : String(e);
+        } finally {
+            if (reqId === chartRequestId) {
+                chartLoading = false;
+            }
+        }
+    }
+
+    function handleChartCountryChange(e: Event) {
+        const target = e.target as HTMLSelectElement;
+        loadCharts(activeChartKind, target.value);
+    }
+
+    function playChartsShuffled() {
+        if (chartTracks.length === 0) return;
+        const shuffled = [...chartTracks];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        playSong(shuffled[0], shuffled);
+    }
+
+    function navigateChartArtist(track: MetadataTrackItem) {
+        navigateToArtist(track.artist_id, track.artist, undefined);
+    }
+
+    function navigateChartAlbum(track: MetadataTrackItem) {
+        if (!track.album && !track.album_id) return;
+        const hasYtmMeta = activeMetadataProviders.some(
+            (p) => p.id === "youtube-music" || p.id === "youtube",
+        );
+        if (hasYtmMeta && track.album_id) {
+            const ytmProvider = activeMetadataProviders.find(
+                (p) => p.id === "youtube-music" || p.id === "youtube",
+            );
+            navigateToAlbum(
+                track.album_id,
+                track.album,
+                track.artist,
+                ytmProvider?.id,
+                track.cover_url,
+            );
+        } else {
+            navigateToAlbum(
+                undefined,
+                track.album,
+                track.artist,
+                undefined,
+                track.cover_url,
+            );
+        }
     }
 
     function handleKeydown(e: KeyboardEvent) {
@@ -375,16 +493,46 @@
         currentAlbumDetail = null;
         albumLoading = true;
         try {
-            const data = await globalProviders.getAlbum(
+            // 1. Try YouTube Music first for album metadata, description & tracklist
+            const ytData = await fetchYouTubeAlbum(
                 entry.albumId,
-                entry.providerId,
+                entry.title,
+                entry.artist,
             );
-            if (data) {
+
+            // 2. Fallback to MusicBrainz / connected providers if YouTube Music has no tracks or description
+            let fallbackData: any = null;
+            if (
+                !ytData ||
+                !ytData.tracks ||
+                ytData.tracks.length === 0
+            ) {
+                fallbackData = await globalProviders.getAlbum(
+                    entry.albumId,
+                    entry.providerId,
+                    entry.title,
+                    entry.artist,
+                );
+            }
+
+            const primary = ytData || fallbackData;
+            if (primary) {
                 currentAlbumDetail = {
-                    ...data,
-                    title: data.title || entry.title || "Unknown Album",
-                    artist: data.artist || entry.artist || "Unknown Artist",
-                    cover_url: data.cover_url || entry.cover_url,
+                    ...(fallbackData || {}),
+                    ...(ytData || {}),
+                    id: primary.id || entry.albumId,
+                    title: primary.title || entry.title || "Unknown Album",
+                    artist: primary.artist || entry.artist || "Unknown Artist",
+                    cover_url:
+                        ytData?.cover_url ||
+                        fallbackData?.cover_url ||
+                        entry.cover_url,
+                    description:
+                        ytData?.description || fallbackData?.description,
+                    tracks:
+                        ytData?.tracks && ytData.tracks.length > 0
+                            ? ytData.tracks
+                            : fallbackData?.tracks || [],
                 };
             } else {
                 // Fallback shell
@@ -415,16 +563,53 @@
         artistLoading = true;
         showAllReleaseTypes = false;
         try {
-            const data = await globalProviders.getArtist(
+            // 1. Try YouTube Music first for artist about/bio, top songs & discography
+            const ytData = await fetchYouTubeArtist(
                 entry.artistId,
-                entry.providerId,
                 entry.artistName,
             );
-            if (data) {
+
+            // 2. Fallback to MusicBrainz / connected providers if YouTube Music lacks bio, tracks, or albums
+            let fallbackData: any = null;
+            if (
+                !ytData ||
+                !ytData.bio ||
+                !ytData.tracks?.length ||
+                !ytData.albums?.length
+            ) {
+                fallbackData = await globalProviders.getArtist(
+                    entry.artistId,
+                    entry.providerId,
+                    entry.artistName,
+                );
+            }
+
+            const primary = ytData || fallbackData;
+            if (primary) {
                 currentArtistDetail = {
-                    ...data,
-                    name: data.name || entry.artistName || "Unknown Artist",
-                    avatar_url: data.avatar_url || entry.avatar_url,
+                    ...(fallbackData || {}),
+                    ...(ytData || {}),
+                    id: primary.id || entry.artistId,
+                    name: primary.name || entry.artistName || "Unknown Artist",
+                    avatar_url:
+                        ytData?.avatar_url ||
+                        fallbackData?.avatar_url ||
+                        entry.avatar_url,
+                    bio: ytData?.bio || fallbackData?.bio,
+                    disambiguation:
+                        ytData?.disambiguation || fallbackData?.disambiguation,
+                    genres:
+                        ytData?.genres && ytData.genres.length > 0
+                            ? ytData.genres
+                            : fallbackData?.genres || [],
+                    tracks:
+                        ytData?.tracks && ytData.tracks.length > 0
+                            ? ytData.tracks
+                            : fallbackData?.tracks || [],
+                    albums:
+                        ytData?.albums && ytData.albums.length > 0
+                            ? ytData.albums
+                            : fallbackData?.albums || [],
                 };
             } else {
                 currentArtistDetail = {
@@ -663,6 +848,8 @@
             searchInput = $currentView.query;
             activeTab = "all";
             executeSearch();
+        } else {
+            loadCharts("top100", selectedChartCountry);
         }
         const unregisterBack = registerBackHandler(() => {
             if (navStack.length > 1) {
@@ -730,12 +917,7 @@
                         aria-label="Clear search"
                         on:click={() => {
                             searchInput = "";
-                            lastQuery = "";
-                            trackResults = [];
-                            albumResults = [];
-                            artistResults = [];
-                            searchState = "idle";
-                            navStack = [{ type: "search", title: "Search" }];
+                            resetToCharts();
                         }}
                     >
                         <Icon name="x" size={18} />
@@ -763,7 +945,8 @@
 
         <!-- Tabs & Breadcrumbs Bar -->
         {#if currentNav.type === "search"}
-            <div class="tab-bar">
+            {#if searchState !== "idle"}
+                <div class="tab-bar">
                 <button
                     class="tab"
                     class:active={activeTab === "all"}
@@ -805,7 +988,8 @@
                         <span class="tab-badge">{artistResults.length}</span>
                     {/if}
                 </button>
-            </div>
+                </div>
+            {/if}
         {:else}
             <!-- Breadcrumb Navigation Bar -->
             <div class="breadcrumb-bar" in:fade={{ duration: 150 }}>
@@ -848,11 +1032,235 @@
         <!-- 1. SEARCH RESULTS VIEW -->
         {#if currentNav.type === "search"}
             {#if searchState === "idle"}
-                <div class="empty-state" in:fade={{ duration: 200 }}>
-                    <Icon name="globe" size={64} />
-                    <p>{$_("discover.emptyTitle")}</p>
-                    <span class="hint">{$_("discover.emptyHint")}</span>
-                </div>
+                <section class="section-block charts-section" in:fade={{ duration: 200 }}>
+                    <div class="charts-header">
+                        <div class="charts-title-group">
+                            <div class="charts-heading-row">
+                                <h2>
+                                    {chartTitle ||
+                                        (activeChartKind === "top100"
+                                            ? $_("discover.top100Global")
+                                            : $_("discover.trendingNow"))}
+                                </h2>
+                                {#if chartTracks.length > 0}
+                                    <span class="chart-count-badge"
+                                        >{chartTracks.length}</span
+                                    >
+                                {/if}
+                            </div>
+                            <span class="charts-source-label">
+                                <Icon name="flame" size={14} />
+                                {$_("discover.ytChartsSubtitle")}
+                            </span>
+                        </div>
+
+                        <div class="charts-controls">
+                            <div class="chart-country-select-wrapper">
+                                <Icon name="globe" size={14} className="country-select-icon" />
+                                <select
+                                    class="chart-country-select"
+                                    value={selectedChartCountry}
+                                    on:change={handleChartCountryChange}
+                                    aria-label={$_("discover.country")}
+                                >
+                                    {#each YOUTUBE_CHART_COUNTRIES as country (country.code)}
+                                        <option value={country.code}>
+                                            {country.name}
+                                        </option>
+                                    {/each}
+                                </select>
+                            </div>
+
+                            <div class="chart-switcher" role="tablist">
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeChartKind === "top100"}
+                                    class="chart-pill"
+                                    class:active={activeChartKind === "top100"}
+                                    on:click={() =>
+                                        loadCharts(
+                                            "top100",
+                                            selectedChartCountry,
+                                        )}
+                                >
+                                    <Icon name="globe" size={14} />
+                                    {$_("discover.top100Global")}
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeChartKind === "trending"}
+                                    class="chart-pill"
+                                    class:active={activeChartKind === "trending"}
+                                    on:click={() =>
+                                        loadCharts(
+                                            "trending",
+                                            selectedChartCountry,
+                                        )}
+                                >
+                                    <Icon name="flame" size={14} />
+                                    {$_("discover.trendingNow")}
+                                </button>
+                            </div>
+
+                            {#if chartTracks.length > 0}
+                                <div class="charts-actions">
+                                    <button
+                                        type="button"
+                                        class="chart-action-btn primary"
+                                        on:click={() =>
+                                            playSong(chartTracks[0], chartTracks)}
+                                    >
+                                        <Icon name="play" size={14} />
+                                        {$_("discover.playAll")}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="chart-action-btn"
+                                        on:click={playChartsShuffled}
+                                    >
+                                        <Icon name="shuffle" size={14} />
+                                        {$_("discover.shuffle")}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="chart-icon-btn"
+                                        on:click={() =>
+                                            loadCharts(
+                                                activeChartKind,
+                                                selectedChartCountry,
+                                                true,
+                                            )}
+                                        disabled={chartLoading}
+                                        title={$_("discover.refresh")}
+                                        aria-label={$_("discover.refresh")}
+                                    >
+                                        <Icon name="refresh" size={15} />
+                                    </button>
+                                </div>
+                            {/if}
+                        </div>
+                    </div>
+
+                    {#if chartLoading && chartTracks.length === 0}
+                        <div class="loading-state" in:fade={{ duration: 150 }}>
+                            <div class="spinner"></div>
+                            <p>{$_("discover.loadingCharts")}</p>
+                        </div>
+                    {:else if chartError && chartTracks.length === 0}
+                        <div class="error-state" in:fade={{ duration: 200 }}>
+                            <Icon name="alert-circle" size={48} />
+                            <p>{$_("discover.chartsFailedTitle")}</p>
+                            <span class="hint">{chartError}</span>
+                            <button
+                                type="button"
+                                class="retry-btn"
+                                on:click={() =>
+                                    loadCharts(
+                                        activeChartKind,
+                                        selectedChartCountry,
+                                        true,
+                                    )}
+                            >
+                                <Icon name="refresh" size={14} />
+                                {$_("discover.retry")}
+                            </button>
+                        </div>
+                    {:else if chartTracks.length > 0}
+                        <div class="card-grid chart-card-grid">
+                            {#each chartTracks as track, idx (track.id || idx)}
+                                <div class="card-wrapper">
+                                    <MediaCard
+                                        primaryText={track.title}
+                                        secondaryText={track.artist}
+                                        secondaryAction={() =>
+                                            navigateChartArtist(track)}
+                                        isNowPlaying={isCurrentTrackPlaying(
+                                            track,
+                                        )}
+                                        on:click={() =>
+                                            playSong(track, chartTracks)}
+                                        on:play={() =>
+                                            playSong(track, chartTracks)}
+                                    >
+                                        <div
+                                            slot="cover"
+                                            class="release-cover chart-track-cover"
+                                        >
+                                            {#if track.cover_url}
+                                                <img
+                                                    src={track.cover_url}
+                                                    alt=""
+                                                    loading="lazy"
+                                                />
+                                            {:else}
+                                                <Icon name="music" size={36} />
+                                            {/if}
+                                            <span class="chart-rank-badge"
+                                                >#{idx + 1}</span
+                                            >
+                                            <button
+                                                type="button"
+                                                class="chart-card-love-btn"
+                                                class:saved={isTrackSaved(
+                                                    track,
+                                                )}
+                                                on:click|stopPropagation={() =>
+                                                    saveTrackToLibrary(track)}
+                                                title={isTrackSaved(track)
+                                                    ? "In library"
+                                                    : "Save to library"}
+                                                aria-label={isTrackSaved(track)
+                                                    ? "In library"
+                                                    : "Save to library"}
+                                            >
+                                                {#if savingId === discoverTrackKey(track)}
+                                                    <div
+                                                        class="spinner-tiny"
+                                                    ></div>
+                                                {:else}
+                                                    <Icon
+                                                        name={isTrackSaved(
+                                                            track,
+                                                        )
+                                                            ? "heart-filled"
+                                                            : "heart"}
+                                                        size={14}
+                                                    />
+                                                {/if}
+                                            </button>
+                                        </div>
+                                        <div
+                                            slot="extra-info"
+                                            class="card-meta"
+                                        >
+                                            {#if track.duration}
+                                                <span class="meta-chip"
+                                                    >{formatDuration(
+                                                        track.duration,
+                                                    )}</span
+                                                >
+                                            {/if}
+                                            {#if track.album}
+                                                <span
+                                                    class="meta-chip chart-album-chip"
+                                                    >{track.album}</span
+                                                >
+                                            {/if}
+                                        </div>
+                                    </MediaCard>
+                                </div>
+                            {/each}
+                        </div>
+                    {:else}
+                        <div class="empty-state" in:fade={{ duration: 200 }}>
+                            <Icon name="globe" size={64} />
+                            <p>{$_("discover.emptyTitle")}</p>
+                            <span class="hint">{$_("discover.emptyHint")}</span>
+                        </div>
+                    {/if}
+                </section>
             {:else if searchState === "loading"}
                 <div class="loading-state" in:fade={{ duration: 150 }}>
                     <div class="spinner"></div>
@@ -1631,6 +2039,16 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Album About / Description (from YouTube Music / provider) -->
+                    {#if currentAlbumDetail.description}
+                        <section class="bio-section">
+                            <h3>{$_("discover.about")}</h3>
+                            <p class="bio-text">
+                                {currentAlbumDetail.description}
+                            </p>
+                        </section>
+                    {/if}
 
                     <!-- Album Tracklist -->
                     <div class="detail-tracklist-section">
@@ -3125,6 +3543,288 @@
     .play-icon-btn:focus-visible {
         outline: 2px solid var(--accent-primary);
         outline-offset: 1px;
+    }
+
+    /* ── YouTube Music Charts (Default Discover View) ── */
+    .charts-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: var(--spacing-md);
+    }
+
+    .charts-title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .charts-heading-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .charts-heading-row h2 {
+        font-size: 1.4rem;
+        font-weight: var(--font-weight-bold);
+        margin: 0;
+        color: var(--text-primary);
+    }
+
+    .chart-count-badge {
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        background: var(--bg-highlight);
+        color: var(--text-secondary);
+        padding: 2px 8px;
+        border-radius: var(--radius-full);
+    }
+
+    .charts-source-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--font-size-xs);
+        color: var(--text-secondary);
+    }
+
+    .charts-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .chart-country-select-wrapper {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-full);
+        padding: 3px 12px;
+        min-height: 34px;
+        color: var(--text-secondary);
+        transition:
+            border-color var(--transition-fast),
+            box-shadow var(--transition-fast);
+    }
+
+    .chart-country-select-wrapper:focus-within {
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 2px var(--accent-subtle);
+    }
+
+    .chart-country-select {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-medium);
+        padding: 4px 2px;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .chart-country-select option {
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+    }
+
+    .chart-switcher {
+        display: inline-flex;
+        align-items: center;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-full);
+        padding: 3px;
+        gap: 2px;
+    }
+
+    .chart-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: var(--radius-full);
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-medium);
+        cursor: pointer;
+        transition:
+            background var(--transition-fast),
+            color var(--transition-fast);
+    }
+
+    .chart-pill:hover {
+        color: var(--text-primary);
+    }
+
+    .chart-pill.active {
+        background: var(--accent-primary);
+        color: var(--text-on-accent, #000);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .charts-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chart-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--border-color);
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        cursor: pointer;
+        transition:
+            background var(--transition-fast),
+            border-color var(--transition-fast),
+            transform var(--transition-fast);
+    }
+
+    .chart-action-btn:hover {
+        background: var(--bg-highlight);
+        border-color: var(--accent-primary);
+    }
+
+    .chart-action-btn.primary {
+        background: var(--accent-primary);
+        border-color: var(--accent-primary);
+        color: var(--text-on-accent, #000);
+    }
+
+    .chart-action-btn.primary:hover {
+        filter: brightness(1.08);
+    }
+
+    .chart-track-cover {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .chart-rank-badge {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        padding: 2px 7px;
+        border-radius: var(--radius-sm);
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(6px);
+        color: #fff;
+        font-size: 11px;
+        font-weight: var(--font-weight-bold);
+        line-height: 1.3;
+        pointer-events: none;
+    }
+
+    .chart-card-love-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(6px);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transition:
+            opacity var(--transition-fast),
+            transform var(--transition-fast),
+            background var(--transition-fast),
+            color var(--transition-fast);
+    }
+
+    .card-wrapper:hover .chart-card-love-btn,
+    .chart-card-love-btn:focus-visible,
+    .chart-card-love-btn.saved {
+        opacity: 1;
+    }
+
+    .chart-card-love-btn:hover {
+        transform: scale(1.08);
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    .chart-card-love-btn.saved {
+        color: var(--accent-primary);
+    }
+
+    .chart-album-chip {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .chart-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid var(--border-color);
+        background: var(--bg-elevated);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition:
+            background var(--transition-fast),
+            color var(--transition-fast),
+            border-color var(--transition-fast);
+    }
+
+    .chart-icon-btn:hover:not(:disabled) {
+        background: var(--bg-highlight);
+        color: var(--text-primary);
+        border-color: var(--accent-primary);
+    }
+
+    .chart-icon-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .retry-btn {
+        margin-top: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--border-color);
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+        cursor: pointer;
+        transition:
+            background var(--transition-fast),
+            border-color var(--transition-fast);
+    }
+
+    .retry-btn:hover {
+        background: var(--bg-highlight);
+        border-color: var(--accent-primary);
     }
 
     /* ── Landscape Tablet & Smart TV Overrides ── */

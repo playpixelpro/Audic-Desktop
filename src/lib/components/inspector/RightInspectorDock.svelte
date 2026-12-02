@@ -41,11 +41,13 @@
     isTauri,
     getAlbum,
     getAudioTelemetry,
-    getArtistMusicBrainzInfo,
     type AudioTelemetry,
-    type MbArtistInfo,
     type Track,
   } from "$lib/api/tauri";
+  import {
+    fetchArtistAboutWithFallback,
+    type ArtistAboutResult,
+  } from "$lib/services/youtube-metadata";
   import { goToAlbumDetail, goToArtistDetail } from "$lib/stores/view";
   import { likedTrackIds, toggleLike } from "$lib/stores/liked";
   import { isStatsForNerdsOpen, toggleFullScreen } from "$lib/stores/ui";
@@ -160,9 +162,9 @@
   }
 
   // =========================================================================
-  // Artist MusicBrainz Bio & Info
+  // Artist Bio & Info (YouTube Music first, MusicBrainz fallback)
   // =========================================================================
-  let mbInfo: MbArtistInfo | null = null;
+  let mbInfo: ArtistAboutResult | null = null;
   let loadingBio = false;
   let lastBioArtist = "";
   let bioExpanded = false;
@@ -180,7 +182,7 @@
     bioExpanded = false;
     loadingBio = true;
     try {
-      mbInfo = await getArtistMusicBrainzInfo(cleanName);
+      mbInfo = await fetchArtistAboutWithFallback(cleanName);
     } catch {
       mbInfo = null;
     } finally {

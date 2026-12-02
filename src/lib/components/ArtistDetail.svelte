@@ -5,13 +5,15 @@
         getAlbumsByArtist,
         getTracksByArtist,
         formatDuration,
-        getArtistMusicBrainzInfo,
         getSimilarArtistsMb,
         getArtistDiscographyMb,
-        type MbArtistInfo,
         type MbSimilarArtist,
         type MbDiscographyItem,
     } from "$lib/api/tauri";
+    import {
+        fetchArtistAboutWithFallback,
+        type ArtistAboutResult,
+    } from "$lib/services/youtube-metadata";
     import { playTracks, currentTrack, isPlaying, togglePlay } from "$lib/stores/player";
     import {
         goToArtists,
@@ -48,8 +50,8 @@
     let loading = true;
     let activeTab: "albums" | "tracks" | "about" = "albums";
 
-    // MusicBrainz artist info
-    let mbInfo: MbArtistInfo | null = null;
+    // Artist info (YouTube Music first, MusicBrainz fallback)
+    let mbInfo: ArtistAboutResult | null = null;
     let mbLoading = false;
     let mbError: string | null = null;
     let mbFetched = false;
@@ -97,7 +99,7 @@
         mbLoading = true;
         mbError = null;
         try {
-            mbInfo = await getArtistMusicBrainzInfo(artistName);
+            mbInfo = await fetchArtistAboutWithFallback(artistName);
         } catch (e: any) {
             mbError = e?.toString?.() || "Failed to load artist info";
         } finally {
@@ -605,7 +607,11 @@
                             </p>
                         {/if}
 
-                        <p class="mb-attribution">{$_('artist.dataFromMusicBrainz')}</p>
+                        <p class="mb-attribution">
+                            {mbInfo.source === "youtube"
+                                ? $_("artist.dataFromYouTubeMusic")
+                                : $_("artist.dataFromMusicBrainz")}
+                        </p>
                     {:else}
                         <div class="about-empty">
                             <p>{$_('artist.noInfoFound')}</p>
