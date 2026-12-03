@@ -14,6 +14,7 @@
     "sync-plugins": "node scripts/sync-plugins.js",
     "check:icons": "node scripts/check-icons.js",
     "tauri:windows:build": "tauri-windows-bundle build",
+    "windows:build": "node scripts/build-windows.js",
     "android:build": "node scripts/build-android.js"
   },
   "license": "GPL-3.0-or-later",

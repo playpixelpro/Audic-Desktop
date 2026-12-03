@@ -3,7 +3,9 @@
 
 #define MyAppName "Audic Desktop Music Player"
 #define MyAppShortName "Audic"
-#define MyAppVersion "2.0.0"
+#ifndef MyAppVersion
+  #define MyAppVersion "2.1.2"
+#endif
 #define MyAppPublisher "PlayPixelPro"
 #define MyAppURL "https://github.com/playpixelpro/Audic-Desktop"
 #define MyAppExeName "audic.exe"

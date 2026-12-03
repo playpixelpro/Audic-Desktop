@@ -133,11 +133,11 @@
 
 Get the latest builds from [GitHub Releases](https://github.com/playpixelpro/Audic-Desktop/releases/latest).
 
-| Platform | Asset |
-| --- | --- |
-| Windows (Recommended — Inno Setup) | `Audic-Desktop-2.0.0-x64-Setup.exe` |
-| Windows (NSIS) | `Audic.Desktop.Music.Player_2.0.0_x64-setup.exe` |
-| Windows (MSI) | `Audic.Desktop.Music.Player_2.0.0_x64_en-US.msi` |
+| Platform                           | Asset                                            |
+| ---------------------------------- | ------------------------------------------------ |
+| Windows (Recommended — Inno Setup) | `Audic-Desktop-2.0.0-x64-Setup.exe`              |
+| Windows (NSIS)                     | `Audic.Desktop.Music.Player_2.0.0_x64-setup.exe` |
+| Windows (MSI)                      | `Audic.Desktop.Music.Player_2.0.0_x64_en-US.msi` |
 
 ### First Run
 
@@ -156,8 +156,11 @@ Get the latest builds from [GitHub Releases](https://github.com/playpixelpro/Aud
 git clone https://github.com/playpixelpro/Audic-Desktop.git
 cd Audic-Desktop
 npm install
-npm run tauri dev    # development
-npm run tauri build  # production build
+npm run tauri dev                   # development
+npm run windows:build               # Windows .exe + NSIS & Inno Setup installers
+npm run tauri build                 # full Tauri bundle (all configured targets)
+npm run windows:build -- --inno     # audic.exe + Inno Setup .exe only
+npm run windows:build -- --exe-only # standalone audic.exe only
 ```
 
 **Tech stack:** Tauri 2, SvelteKit, Rust, SQLite, Cloudflare Workers + D1 (`sync-server/`)

@@ -19,6 +19,21 @@ if (
 }
 
 const args = process.argv.slice(2);
+const isBuildCommand = args[0] === 'build';
+const hasNoSignFlag = args.includes('--no-sign');
+
+if (
+  isBuildCommand &&
+  !env.TAURI_SIGNING_PRIVATE_KEY &&
+  !env.CI &&
+  !hasNoSignFlag
+) {
+  console.log(
+    '[tauri-runner] No signing key found (TAURI_SIGNING_PRIVATE_KEY or ~/.tauri/audic.key); passing --no-sign for local build.'
+  );
+  args.push('--no-sign');
+}
+
 const result = spawnSync('npx', ['--no-install', 'tauri', ...args], {
   stdio: 'inherit',
   shell: true,
